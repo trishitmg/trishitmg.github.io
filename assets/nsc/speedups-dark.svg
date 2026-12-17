@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+  <title id="title">Reported full training-step speedups for neural_shift_cuda</title>
+  <desc id="desc">NECTR-DRUNet-Attn 2.29 times; SAND 2.14 times; Metro-SSD 2.00 times; DSG-SSD 1.91 times; NECTR-light 1.41 times; NECTR-UNet 1.28 times. README benchmarks at batch size 8, image size 64 by 64, window radius 5, fp32.</desc>
+  <rect width="1100" height="500" fill="#141b29"/>
+  <g font-family="Arial,sans-serif" fill="#e4e8f0">
+    <text x="45" y="49" font-size="25" font-weight="bold">Parallel kernel aggregation</text>
+    <text x="45" y="82" font-size="18" fill="#9ba6b9">Reported full-step speedup · forward + backward</text>
+    <g stroke="#2c3750">
+      <path d="M270 108V408M515 108V408M760 108V408M882.5 108V408"/>
+    </g>
+    <path d="M515 108V408" stroke="#9ba6b9" stroke-dasharray="5 5"/>
+    <text x="45" y="141" font-size="18">NECTR-DRUNet-Attn</text>
+    <rect x="270" y="118" width="561.05" height="32" rx="3" fill="#86a9ff"/>
+    <text x="920" y="142" font-size="21" font-weight="bold">2.29×</text>
+    <text x="45" y="189" font-size="18">SAND</text>
+    <rect x="270" y="166" width="524.30" height="32" rx="3" fill="#86a9ff"/>
+    <text x="920" y="190" font-size="21" font-weight="bold">2.14×</text>
+    <text x="45" y="237" font-size="18">Metro-SSD</text>
+    <rect x="270" y="214" width="490.00" height="32" rx="3" fill="#86a9ff"/>
+    <text x="920" y="238" font-size="21" font-weight="bold">2.00×</text>
+    <text x="45" y="285" font-size="18">DSG-SSD</text>
+    <rect x="270" y="262" width="467.95" height="32" rx="3" fill="#86a9ff"/>
+    <text x="920" y="286" font-size="21" font-weight="bold">1.91×</text>
+    <text x="45" y="333" font-size="18">NECTR-light</text>
+    <rect x="270" y="310" width="345.45" height="32" rx="3" fill="#86a9ff"/>
+    <text x="920" y="334" font-size="21" font-weight="bold">1.41×</text>
+    <text x="45" y="381" font-size="18">NECTR-UNet</text>
+    <rect x="270" y="358" width="313.60" height="32" rx="3" fill="#86a9ff"/>
+    <text x="920" y="382" font-size="21" font-weight="bold">1.28×</text>
+    <g font-size="16" fill="#9ba6b9">
+      <text x="270" y="435" text-anchor="middle">0</text>
+      <text x="515" y="435" text-anchor="middle">1×</text>
+      <text x="760" y="435" text-anchor="middle">2×</text>
+      <text x="882.5" y="435" text-anchor="middle">2.5×</text>
+      <text x="45" y="472">README medians · B = 8 · 64 × 64 · R = 5 · fp32</text>
+    </g>
+  </g>
+</svg>

@@ -6,12 +6,12 @@
     <title>neural_shift_cuda · Parallel Kernel Aggregation · Trishit Mukherjee</title>
     <meta
       name="description"
-      content="CUDA acceleration for learned kernel denoisers: fused shift gathering, batched neural weight prediction, parallel aggregation, and PyTorch autograd. Connected to NECTR."
+      content="CUDA acceleration for learned kernel denoisers: fused shift gathering, batched neural weight prediction, parallel aggregation, and PyTorch autograd. Connected to NECTR, SSD and SAND."
     >
     <meta property="og:title" content="neural_shift_cuda · Parallel Kernel Aggregation">
     <meta
       property="og:description"
-      content="CUDA acceleration for learned kernel denoisers and NECTR, with reported training-step speedups."
+      content="CUDA acceleration for NECTR, SSD and SAND, with reported training-step speedups."
     >
     <meta property="og:type" content="website">
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -67,6 +67,7 @@
           </a>
           <a class="button" href="#benchmarks">Benchmarks</a>
           <a class="button" href="nectr.html">Related research: NECTR</a>
+          <a class="button" href="ssd.html">Related research: SSD</a>
         </div>
         <p class="detail-lead">
           Parallelize the kernel aggregation behind learned denoisers, from gathering shifted
@@ -79,11 +80,11 @@
           data-enlarge="neural_shift_cuda · reported training-step speedups"
           aria-label="Enlarge reported speedup chart"
         >
-          <img data-themed src="../assets/cuda-speedups.svg" alt="Reported full-step speedups: NECTR DRUNet-Attn 2.23×, NECTR-Proj 1.61×, NECTR-UNet 1.33×" width="1100" height="500">
+          <img data-themed src="../assets/nsc/speedups.svg" alt="Reported full-step speedups: NECTR-DRUNet-Attn 2.29×, SAND 2.14×, Metro-SSD 2.00×, DSG-SSD 1.91×, NECTR-light 1.41×, NECTR-UNet 1.28×" width="1100" height="500">
         </button>
         <figcaption>
-          Full training-step speedups reported in the repository README. Batch size 8, image size
-          64 $\times$ 64, radius 5, fp32. Detailed timings and source links appear below.
+          Full forward-and-backward speedups for six kernel denoisers. Batch size 8, image size
+          64 $\times$ 64, radius 5, fp32. Detailed timings and memory measurements appear below.
         </figcaption>
       </figure>
       <!-- EDIT: relationship to the kernel-denoiser research -->
@@ -96,8 +97,7 @@
           <div>
             <p>
               Kernel denoisers restore each pixel by aggregating information from shifted
-              neighbors with learned weights. This is the computational core of NECTR and related
-              neural kernel denoisers.
+              neighbors with learned weights. This is the computational core of NECTR, DSG-SSD, Metro-SSD and SAND.
             </p>
             <p>
               A serial implementation processes shifts one at a time, repeatedly gathering pixels,
@@ -107,7 +107,7 @@
             <p>
               I developed neural_shift_cuda to batch the shift-dependent work and implement
               aggregation with fused CUDA kernels. The extension integrates with the original
-              NECTR models and attention-based kernel denoisers through model patches.
+              NECTR models and the newer DSG-SSD, Metro-SSD and SAND attention-based denoisers through model patches.
             </p>
             <p>
               Let \(P_\pi\) denote a shift operator, \(\omega_\pi\) its predicted weight map,
@@ -143,7 +143,8 @@
               radius-\(R\) square window with no nonidentity self-inverse shifts, only
               \(J=2R^2+2R+1\) weight maps are predicted instead of \((2R+1)^2\).
               Symmetry here refers to \(\mathcal K\); NECTR additionally symmetrizes the
-              normalized denoiser. The CUDA kernels handle the applicable boundary masks and
+              normalized denoiser. DSG-SSD and Metro-SSD apply symmetric stochastic normalization,
+              while SAND uses doubly substochastic normalization. The CUDA kernels handle the applicable boundary masks and
               preserve each aggregation formula, with reference checks within floating-point
               tolerances.
             </p>
@@ -190,13 +191,14 @@
             data-enlarge="neural_shift_cuda · parallel reduction diagram"
             aria-label="Enlarge parallel reduction diagram"
           >
-            <img data-themed src="../assets/cuda-reduction.svg" alt="Eight illustrative weighted contributions reduce in parallel through a tree to the kernel numerator K x and degree delta" width="1100" height="550" loading="lazy">
+            <img data-themed src="../assets/nsc/reduction.svg" alt="Eight illustrative weighted contributions reduce in parallel through a tree to the kernel numerator K x and degree delta" width="1100" height="550" loading="lazy">
           </button>
           <figcaption>
             Conceptual tree with eight contributions. Each participating lane forms a weighted
             pixel and a degree contribution; paired sums combine them into \(\mathcal Kx\) and
             \(\delta\), followed by \(\mathcal D(x)=(\mathcal Kx)\oslash\delta\).
-            For a symmetric kernel, the terms include both members of each inverse pair.
+            For a symmetric kernel, the terms include both members of each inverse pair. The displayed
+            quotient is the row-normalized case; SSD and SAND use their respective normalization rules.
           </figcaption>
         </figure>
       </section>
@@ -205,7 +207,7 @@
         <div class="section-heading">
           <h2>Reported benchmarks</h2>
           <p>
-            Median time for a complete forward-and-backward training step. Lower time is better.
+            Sum of median forward and backward times, excluding the optimizer step. Lower time is better.
           </p>
         </div>
         <div
@@ -222,43 +224,69 @@
                 <th scope="col">Serial (ms)</th>
                 <th scope="col">Parallel (ms)</th>
                 <th scope="col">Speedup</th>
+                <th scope="col">Serial peak (MB)</th>
+                <th scope="col">Parallel peak (MB)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">NECTR DRUNet-Attn</th>
-                <td>140.37</td>
-                <td>63.03</td>
-                <td><strong>2.23$\times$</strong></td>
+                <th scope="row">NECTR-DRUNet-Attn</th>
+                <td>120.35</td>
+                <td>52.54</td>
+                <td><strong>2.29×</strong></td>
+                <td>419.4</td>
+                <td>434.6</td>
               </tr>
-              <!-- <tr>
-                <th scope="row">GASD-Attn</th>
-                <td>177.02</td>
-                <td>134.81</td>
-                <td><strong>1.31$\times$</strong></td>
-              </tr> -->
               <tr>
-                <th scope="row">NECTR-Proj</th>
-                <td>182.79</td>
-                <td>113.34</td>
-                <td><strong>1.61$\times$</strong></td>
+                <th scope="row">SAND</th>
+                <td>204.66</td>
+                <td>95.73</td>
+                <td><strong>2.14×</strong></td>
+                <td>608.9</td>
+                <td>884.1</td>
+              </tr>
+              <tr>
+                <th scope="row">Metro-SSD</th>
+                <td>160.11</td>
+                <td>80.20</td>
+                <td><strong>2.00×</strong></td>
+                <td>455.8</td>
+                <td>840.8</td>
+              </tr>
+              <tr>
+                <th scope="row">DSG-SSD</th>
+                <td>152.76</td>
+                <td>79.94</td>
+                <td><strong>1.91×</strong></td>
+                <td>418.9</td>
+                <td>840.8</td>
+              </tr>
+              <tr>
+                <th scope="row">NECTR-light</th>
+                <td>196.65</td>
+                <td>139.14</td>
+                <td><strong>1.41×</strong></td>
+                <td>7843.7</td>
+                <td>7997.5</td>
               </tr>
               <tr>
                 <th scope="row">NECTR-UNet</th>
-                <td>501.04</td>
-                <td>376.43</td>
-                <td><strong>1.33$\times$</strong></td>
+                <td>377.74</td>
+                <td>295.93</td>
+                <td><strong>1.28×</strong></td>
+                <td>7775.8</td>
+                <td>9407.2</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="fine">
-          Source:
-          <a href="https://github.com/trishitmg/neural_shift_cuda/blob/835ebb86653e88b8b880293d9595cbbcb9371e1d/README.md#benchmarks">repository
-          README benchmark tables</a>, checked 4 October 2026. All rows use B = 8, 64
-          $\times$ 64 images, R = 5, and fp32. The table does not specify the GPU model.
-          These are reported results, rather than new measurements made for this page; speedups
-          depend on the device, model, and workload.
+          Source: <a href="https://github.com/trishitmg/neural_shift_cuda#benchmarks">repository
+          README benchmark tables</a>. All six models use B = 8, C = 3, 64 $\times$ 64 images,
+          R = 5, fp32 and 5 warm-up iterations. SAND, Metro-SSD and DSG-SSD use 20 timed
+          iterations; the three NECTR variants use 25. Timing and peak-memory measurements
+          are reported for both serial and parallel execution. Speedups depend on the GPU,
+          model and workload.
         </p>
       </section>
       <section class="section">
@@ -271,7 +299,7 @@
             <p>
               The operators provide autograd support for image and weight inputs, with
               pure-PyTorch reference implementations for CPU execution and equivalence checks.
-              Supported patches connect the kernels to NECTR and related attention models.
+              Supported patches connect the kernels to NECTR, DSG-SSD, Metro-SSD and SAND.
             </p>
             <p>
               The current implementation also includes promoted accumulation dtypes, 64-bit
@@ -297,6 +325,7 @@
         <div class="related">
           <a href="../index.html#research">All research</a>
           <a href="nectr.html">Related project: NECTR · ICML 2026</a>
+          <a href="ssd.html">Related project: SSD</a>
         </div>
       </section>
     </main>
