@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SSD · Trainable Symmetric Stochastic Denoisers · Trishit Mukherjee</title>
+    <meta
+      name="description"
+      content="DSG-SSD and Metro-SSD: learned affinities, symmetric stochastic denoisers, and globally linearly convergent plug-and-play image reconstruction after reference warm-up."
+    >
+    <meta property="og:title" content="Trainable Symmetric Stochastic Denoisers">
+    <meta property="og:description" content="Learned image affinities with symmetric stochastic normalization for convergent deblurring, superresolution, and MRI reconstruction.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://trishitmg.github.io/assets/ssd/psnr_vs_guarantees.png">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../theme.js"></script>
+    <script src="../site.js" defer></script>
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        }
+      };
+    </script>
+    <script
+      id="MathJax-script"
+      async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    ></script>
+    <!-- SSD-specific layout. The rest of the design comes from styles.css. -->
+    <style>
+      .ssd-section {
+        border-top: 1px solid var(--line);
+      }
+      .ssd-section .formula {
+        overflow-x: auto;
+        font-size: 1rem;
+        margin: 18px 0 24px;
+        padding: 14px 18px;
+      }
+      .ssd-normalizations {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        margin: 30px 0;
+      }
+      .ssd-normalization {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 24px;
+      }
+      .ssd-normalization h3 {
+        margin: 8px 0 14px;
+        font-size: 1.5rem;
+      }
+      .ssd-normalization p {
+        color: var(--muted);
+      }
+      .ssd-stack {
+        display: grid;
+        gap: 22px;
+        margin-top: 28px;
+      }
+      .ssd-stack figure,
+      .ssd-convergence-grid figure {
+        margin: 0;
+      }
+      .ssd-convergence-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 28px;
+      }
+      .ssd-convergence-grid .wide-figure {
+        min-width: 0;
+        padding: 12px;
+      }
+      .ssd-convergence-grid figcaption {
+        margin-top: 12px;
+      }
+      .ssd-section .detail-grid > div {
+        min-width: 0;
+      }
+      .ssd-explanation {
+        max-width: 78ch;
+        color: var(--muted);
+        margin-top: 18px;
+      }
+      @media (max-width: 850px) {
+        .ssd-normalizations,
+        .ssd-convergence-grid {
+          grid-template-columns: 1fr;
+        }
+        .ssd-normalization {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../index.html">
+          <span class="monogram" aria-hidden="true">TM</span><span>Trishit Mukherjee</span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="../index.html#research">Research</a>
+          <a href="nectr.html">NECTR</a>
+          <a href="../assets/trishit-mukherjee-cv.pdf">CV</a>
+          <a href="../index.html#contact">Contact</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Change colour theme">Theme</button>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <p class="breadcrumbs"><a href="../index.html#research">Selected research</a> / SSD</p>
+      <!-- EDIT: manuscript and repository links when the new versions are public. -->
+      <section class="detail-hero">
+        <p class="eyebrow">SSD · DSG-SSD &amp; Metro-SSD</p>
+        <h1>Trainable Symmetric Stochastic Denoisers for Convergent High-Quality Image Reconstruction</h1>
+        <p class="authors">
+          <strong>Trishit Mukherjee*</strong> · Arghya Sinha* · Kunal N. Chaudhury
+        </p>
+        <p class="affiliation">Indian Institute of Science, Bengaluru · * Equal contribution</p>
+        <div class="link-row">
+          <a class="button primary" href="https://openreview.net/forum?id=BIaYwsXw57">OpenReview manuscript</a>
+          <a class="button" href="#method">Method</a>
+          <a class="button" href="#results">Visual results</a>
+          <!-- Add arXiv and code buttons here once the links are available. -->
+        </div>
+        <p class="fine">The OpenReview link points to an earlier version. Code and arXiv links will be added when available.</p>
+        <p class="detail-lead">
+          Learn spatially adaptive affinities with attention, construct a symmetric stochastic
+          denoiser, and obtain globally linearly convergent reconstruction iterations once the
+          reference image is fixed, under a mild condition on the forward model.
+        </p>
+      </section>
+      <!-- Saved paper results, not live inference. Drag the existing site's comparison slider. -->
+      <section class="section showcase ssd-section" aria-label="Deblurring showcase">
+        <div data-comparison>
+          <div class="comparison" style="aspect-ratio:435/439">
+            <img
+              src="../assets/ssd/deblurring-metro.png"
+              alt="Metro-SSD reconstruction of the motion-blurred image, 26.19 dB"
+              width="435"
+              height="439"
+            >
+            <div class="overlay">
+              <img
+                src="../assets/ssd/deblurring-input.png"
+                alt="Motion-blurred noisy input, 20.52 dB"
+                width="435"
+                height="439"
+              >
+            </div>
+            <div class="divider" aria-hidden="true"></div>
+            <div class="comparison-labels">
+              <span>Blurry input</span>
+              <span>Metro-SSD</span>
+            </div>
+          </div>
+          <div class="compare-control">
+            <label for="ssd-compare">Compare images</label>
+            <input id="ssd-compare" type="range" min="0" max="100" value="50" aria-label="Amount of blurry input visible">
+            <output for="ssd-compare">50%</output>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Reconstruction showcase</p>
+          <h2 style="margin-top:18px">Restore image details.<br>Keep the iterations stable.</h2>
+          <p>
+            Motion deblurring from a noisy observation ($\nu=0.05$). Metro-SSD recovers a
+            sharper reconstruction at 26.19 dB, compared with 20.52 dB for the input.
+            DSG-SSD reaches 26.20 dB on the same image. Both use PnP-HQS.
+          </p>
+          <p class="fine">Drag to compare the saved outputs, including the paper's zoomed insets.</p>
+        </div>
+      </section>
+      <!-- Method: notation follows the current SSD manuscript. -->
+      <section class="section ssd-section" id="method">
+        <div class="detail-grid">
+          <div>
+            <p class="eyebrow" style="margin-bottom:18px">The idea</p>
+            <h2>Learn affinities.<br>Control the operator.</h2>
+          </div>
+          <div>
+            <p>
+              Plug-and-play reconstruction alternates a data-fidelity step with denoising. For
+              measurements $\boldsymbol{y}=\mathbf{A}\bar{\boldsymbol{x}}+\boldsymbol{\varepsilon}$,
+              we use the quadratic fidelity
+            </p>
+            <div class="formula" aria-label="Quadratic data fidelity">
+              \[ f(\boldsymbol{x})=\frac{1}{2}\|\mathbf{A}\boldsymbol{x}-\boldsymbol{y}\|_2^2. \]
+            </div>
+            <p>
+              Building on <a href="nectr.html">NECTR</a>, the SSD separates nonlinear affinity
+              prediction from linear image aggregation. A neural predictor produces positive
+              spatial weight maps from a reference image $\mathbf{z}$ and noise level $\sigma$:
+            </p>
+            <div class="formula" aria-label="Neural affinity predictor">
+              \[
+              \mathcal{N}_\theta(\mathbf{z};\sigma)=\bigl(\boldsymbol{k}_\pi(\mathbf{z})\bigr)_{\pi\in\mathcal{G}_+},
+              \qquad \boldsymbol{k}_\pi(\mathbf{z})\in\mathbb{R}_{++}^{C\times H\times L}.
+              \]
+            </div>
+            <p>
+              The weights determine which neighbors contribute to each pixel. Once $\mathbf{z}$
+              and $\sigma$ are fixed, the denoiser is linear in the reconstruction variable
+              $\boldsymbol{x}$. The learned predictor can therefore be expressive, while the
+              aggregation operator admits direct spectral analysis.
+            </p>
+          </div>
+        </div>
+        <ul class="keypoints">
+          <li>
+            <h3>Spatially adaptive affinities</h3>
+            <p>Reuse multiscale reference features to compare pixels over a local shift window.</p>
+          </li>
+          <li>
+            <h3>Symmetry and stochasticity</h3>
+            <p>Use inverse pairs and one of two normalizations to obtain a self-adjoint, doubly stochastic operator.</p>
+          </li>
+          <li>
+            <h3>Matched training</h3>
+            <p>Train each denoiser through the same normalization used for reconstruction.</p>
+          </li>
+        </ul>
+      </section>
+      <section class="section ssd-section" id="architecture">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" style="margin-bottom:16px">Architecture</p>
+            <h2>One reference.<br>Many shifted queries.</h2>
+          </div>
+          <p>
+            DRUNet extracts dense image features once. Multi-head attention estimates affinities
+            across shifts, and positive head mixing produces channel-specific weight maps.
+          </p>
+        </div>
+        <figure class="wide-figure">
+          <button class="figure-link" data-enlarge="SSD · shared affinity predictor" aria-label="Enlarge SSD architecture">
+            <img src="../assets/ssd/architecture.png" alt="DRUNet encoder-decoder, dense features, shifted queries, central key, pairwise multi-head attention and positive weight mixing" width="1774" height="887" loading="lazy">
+          </button>
+          <figcaption>
+            <strong>Shared architecture of DSG-SSD and Metro-SSD.</strong>
+            The reference and its constant noise map are concatenated; the output comprises 61
+            positive weight maps for the radius-5 window. Click to enlarge.
+          </figcaption>
+        </figure>
+        <ul class="keypoints">
+          <li>
+            <h3>Feature extractor</h3>
+            <p>
+              A DRUNet encoder-decoder with widths $(64,128,256,384)$, residual blocks and skip
+              connections produces $F=192$ full-resolution features. LayerNorm acts across channels.
+            </p>
+          </li>
+          <li>
+            <h3>Pairwise attention</h3>
+            <p>
+              Two $1\times1$ convolutions form query and key tensors with $m=8$ heads and head
+              dimension $d=96$. Circular padding supplies the shifted query windows; each uses a shared central key.
+            </p>
+          </li>
+          <li>
+            <h3>Positive head mixing</h3>
+            <p>
+              Softmax along the shift axis and Softplus-constrained mixing coefficients yield
+              strictly positive weights for each image channel.
+            </p>
+          </li>
+        </ul>
+        <div class="ssd-explanation">
+          <p>
+            More precisely, the feature extractor maps $[\mathbf{z}\mid\sigma\boldsymbol{e}]$ to
+            $\boldsymbol{f}=\mathcal{F}([\mathbf{z}\mid\sigma\boldsymbol{e}])$.
+            The query and key projections are normalized independently within each head. For a
+            shift $\pi$, the scaled dot product between the shifted query and the central key is
+          </p>
+        </div>
+        <div class="formula" aria-label="Scaled pairwise attention and positive head mixing">
+          \[
+          \begin{aligned}
+          \boldsymbol{s}_\pi &amp;=\frac{1}{\sqrt{d}}\langle\mathcal{Q}_\pi,\mathcal{K}_{\mathrm{key}}\rangle_d, \\
+          \widetilde{\boldsymbol{\omega}}&amp;=\operatorname{softmax}_J\bigl(\operatorname{stack}_{\pi\in\mathcal{G}_+}(\boldsymbol{s}_\pi)\bigr), \\
+          \boldsymbol{k}_{\mathcal{G}_+}(\mathbf{z})&amp;=\widetilde{\boldsymbol{\omega}}\times_{\mathrm{head}}\operatorname{softplus}(\mathbf{V}_{\mathrm O}).
+          \end{aligned}
+          \]
+        </div>
+        <p class="ssd-explanation">
+          Since the DRUNet and projections are evaluated just once per reference, each additional
+          scored shift requires only a query–key dot product. The same feature tensors are reused
+          during backpropagation.
+        </p>
+      </section>
+      <section class="section ssd-section" id="aggregation">
+        <div class="detail-grid">
+          <div>
+            <p class="eyebrow" style="margin-bottom:18px">Symmetric kernel aggregation</p>
+            <h2>Pair each shift<br>with its inverse.</h2>
+          </div>
+          <div>
+            <p>
+              On the periodic lattice $\Omega=\mathbb{Z}_H\times\mathbb{Z}_L$, the pullback
+              $P_\pi$ of a cyclic translation satisfies $P_\pi^{\mathsf{T}}=P_{\pi^{-1}}$.
+              Let $\mathcal{I}_+$ contain one representative from each nonidentity inverse pair in
+              the radius-$R$ window, with $\mathcal{G}_+=\{\pi_{\mathrm{id}}\}\cup\mathcal{I}_+$.
+              We predict only $J=2R^2+2R+1$ maps, giving $J=61$ at $R=5$ (when
+              $2R&lt;\min\{H,L\}$).
+            </p>
+            <p>
+              For maps $b=(b_\pi)_{\pi\in\mathcal{G}_+}$, define the paired aggregation
+              $\mathcal{B}$. Here $\odot$ and $\oslash$ denote pointwise multiplication and division.
+            </p>
+          </div>
+        </div>
+        <div class="formula" aria-label="Inverse-pair aggregation">
+          \[
+          \begin{aligned}
+          \mathcal{B}(\boldsymbol{x};b)=b_{\pi_{\mathrm{id}}}\odot\boldsymbol{x}+\sum_{\pi\in\mathcal{I}_+}\left[b_\pi\odot P_\pi\boldsymbol{x}
+          +P_\pi^{\mathsf{T}}(b_\pi\odot\boldsymbol{x})\right].
+          \end{aligned}
+          \]
+        </div>
+        <div class="formula" aria-label="Unnormalized symmetric kernel and degree image">
+          \[
+          \mathbf{K}(\boldsymbol{x};\mathbf{z})=\mathcal{B}(\boldsymbol{x};\boldsymbol{k}(\mathbf{z})),
+          \qquad \boldsymbol{\delta}=\mathbf{K}(\boldsymbol{e};\mathbf{z}).
+          \]
+        </div>
+        <p class="ssd-explanation">
+          The identity appears once; each nonidentity contribution is paired with its adjoint,
+          using the same predicted weight map. Thus $\mathbf{K}(\cdot;\mathbf{z})$ is self-adjoint
+          and positivity preserving. The all-ones image $\boldsymbol{e}$ gives the degree image
+          $\boldsymbol{\delta}$. Connected translations and strictly positive weights (including
+          the identity) ensure that each channel block is primitive.
+        </p>
+        <div class="ssd-stack">
+          <figure class="wide-figure">
+            <a class="figure-link" href="../assets/ssd/castle_stencils.pdf" target="_blank" rel="noopener" aria-label="Open local affinity stencils PDF in new tab">
+              <img src="../assets/ssd/castle_stencils.png" alt="Learned local affinity stencils for a castle edge and flat region at noise levels 5, 25, and 50, comparing Metro-SSD and DSG-SSD" width="2866" height="757" loading="lazy">
+            </a>
+            <figcaption>
+              <strong>What do the affinities look like?</strong>
+              The example compares local stencils for an edge pixel and a flat-region pixel at
+              different noise levels. Each stencil visualizes the weights linking the chosen
+              pixel to its neighbors, with the self-weight shown separately. Click to open the original PDF.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="section ssd-section" id="normalization">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" style="margin-bottom:16px">Stochastic normalization</p>
+            <h2>Two ways to preserve symmetry<br>and unit row sums.</h2>
+          </div>
+          <p>
+            Rescale each interaction symmetrically so the total weight is at most one, then assign
+            the remaining mass to the identity. This preserves symmetry and gives a doubly stochastic denoiser.
+          </p>
+        </div>
+        <div class="ssd-normalizations">
+          <article class="ssd-normalization">
+            <p class="eyebrow">DSG-SSD</p>
+            <h3>Sreehari normalization</h3>
+            <p>Scale each interaction using the inverse square roots of both endpoint degrees.</p>
+            <div class="formula" aria-label="Symmetric degree scaling">
+              \[
+              \begin{aligned}
+              \mathbf{K}_{\mathrm S}(\boldsymbol{x};\mathbf{z})=\boldsymbol{\delta}^{-1/2}\odot\mathbf{K}(\boldsymbol{\delta}^{-1/2}\odot\boldsymbol{x};\mathbf{z}),\quad
+              \alpha=\|\mathbf{K}_{\mathrm S}(\boldsymbol{e};\mathbf{z})\|_\infty^{-1}.
+              \end{aligned}
+              \]
+            </div>
+            <p>Use the global factor $\alpha$ to bound the row sums, and add a diagonal correction.</p>
+            <div class="formula" aria-label="DSG-SSD normalized denoiser">
+              \[
+              \begin{aligned}
+              \mathbf{W}_{\mathrm S}(\boldsymbol{x};\mathbf{z})=\alpha\mathbf{K}_{\mathrm S}(\boldsymbol{x};\mathbf{z})+\bigl(\boldsymbol{e}-\alpha\mathbf{K}_{\mathrm S}(\boldsymbol{e};\mathbf{z})\bigr)\odot\boldsymbol{x}.
+              \end{aligned}
+              \]
+            </div>
+          </article>
+          <article class="ssd-normalization">
+            <p class="eyebrow">Metro-SSD</p>
+            <h3>Metropolis normalization</h3>
+            <p>Normalize each interaction by the larger of the degrees at its two endpoints.</p>
+            <div class="formula" aria-label="Metropolis endpoint scaling">
+              \[
+              \begin{aligned}
+              \boldsymbol{\omega}_\pi=\boldsymbol{k}_\pi(\mathbf{z})\oslash\max(\boldsymbol{\delta},P_\pi\boldsymbol{\delta}),\quad
+              \mathbf{K}_{\mathrm M}(\boldsymbol{x};\mathbf{z})=\mathcal{B}(\boldsymbol{x};\boldsymbol{\omega}).
+              \end{aligned}
+              \]
+            </div>
+            <p>The endpoint maximum ensures row sums at most one without a global scaling factor. Add the remaining mass to each pixel's self-weight.</p>
+            <div class="formula" aria-label="Metro-SSD normalized denoiser">
+              \[
+              \begin{aligned}
+              \mathbf{W}_{\mathrm M}(\boldsymbol{x};\mathbf{z})=\mathbf{K}_{\mathrm M}(\boldsymbol{x};\mathbf{z})+\bigl(\boldsymbol{e}-\mathbf{K}_{\mathrm M}(\boldsymbol{e};\mathbf{z})\bigr)\odot\boldsymbol{x}.
+              \end{aligned}
+              \]
+            </div>
+          </article>
+        </div>
+        <p class="ssd-explanation">
+          Both schemes leave an already symmetric stochastic kernel unchanged. For a fixed
+          reference, with positive weights and connected shifts, both yield linear, self-adjoint,
+          positivity-preserving operators with $\mathbf{W}(\boldsymbol{e};\mathbf{z})=\boldsymbol{e}$,
+          $\|\mathbf{W}\|_2=1$, and primitive channel blocks. The spectra lie in $(-1,1]$; positive
+          semidefiniteness is not required for the fixed-point convergence results.
+        </p>
+      </section>
+      <section class="section ssd-section" id="training">
+        <div class="detail-grid">
+          <div>
+            <p class="eyebrow" style="margin-bottom:18px">Training and implementation</p>
+            <h2>Train through the<br>reconstruction operator.</h2>
+          </div>
+          <div>
+            <p>
+              Both variants share the predictor architecture, but are trained independently. Each
+              minimizes the mean squared denoising error through its own stochastic normalization:
+            </p>
+            <div class="formula" aria-label="Matched-normalization training loss">
+              \[
+              \ell(\theta)=\mathbb{E}\bigl[\|\mathbf{W}_\theta(\bar{\boldsymbol{x}}+\boldsymbol{\varepsilon};\bar{\boldsymbol{x}}+\boldsymbol{\varepsilon})-\bar{\boldsymbol{x}}\|_2^2\bigr].
+              \]
+            </div>
+            <p>
+              Training uses Gaussian noise with $\sigma$ sampled uniformly from $[0,50/255]$,
+              batches of eight $128\times128$ patches, and Adam with a cosine learning-rate schedule.
+              The data are drawn from BSD400, DIV2K, WED and Flickr2K, with BSD32 used for validation.
+            </p>
+            <p>
+              A first aggregation pass computes $\boldsymbol{\delta}$. The second uses normalized
+              weights to accumulate the degree and filtered image together. My
+              <a href="neural-shift-cuda.html">neural_shift_cuda</a> extension parallelizes shift
+              aggregation and its gradients. After the reference and noise level are fixed, the
+              normalized weights and diagonal correction are cached for subsequent iterations.
+            </p>
+            <div class="link-row">
+              <a class="button" href="neural-shift-cuda.html">Explore the CUDA extension</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section ssd-section" id="convergence">
+        <div class="detail-grid">
+          <div>
+            <p class="eyebrow" style="margin-bottom:18px">PnP reconstruction and theory</p>
+            <h2>Adapt the reference.<br>Then freeze it.</h2>
+          </div>
+          <div>
+            <p>
+              During a finite warm-up of $Q$ iterations, the input to the denoiser serves as the
+              reference. For HQS this is the current data-fidelity proximal output; for DRS this
+              is $\boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k$. The last such input becomes
+              $\mathbf{z}_\star$, and the normalized operator
+              $\mathbf{W}_\star=\mathbf{W}(\cdot;\mathbf{z}_\star)$ is fixed thereafter.
+            </p>
+            <p>Deblurring and superresolution use PnP-HQS in the fixed-reference phase:</p>
+            <div class="formula" aria-label="Fixed-reference PnP-HQS">
+              \[ \boldsymbol{x}_{k+1}=\mathbf{W}_\star(\operatorname{prox}_{\rho f}(\boldsymbol{x}_k)),\qquad k\geq Q. \]
+            </div>
+            <p>
+              MRI uses denoiser-first PnP-DRS with the half-averaged denoiser
+              $(\mathrm{Id}+\mathbf{W}_\star)/2$. Its reflected denoiser is $\mathbf{W}_\star$,
+              and the fixed-reference DRS update map is
+            </p>
+            <div class="formula" aria-label="Fixed-reference PnP-DRS update map">
+              \[
+              \begin{aligned}
+              \mathcal{T}_{\mathrm{DRS}}^{\mathbf{W}_\star}=(1-\beta)\mathrm{Id}+\beta(2\operatorname{prox}_{\mu f}-\mathrm{Id})\circ\mathbf{W}_\star.
+              \end{aligned}
+              \]
+            </div>
+            <p>
+              The channelwise constant subspace
+              $\mathcal{E}=\operatorname{Fix}(\mathbf{W}_\star)=\operatorname{span}_{\mathbb{F}}\{\boldsymbol{e}_1,\ldots,\boldsymbol{e}_C\}$
+              is the denoiser's fixed space, where $\mathbb{F}$ is the real or complex field. The
+              analysis requires the forward operator to be injective on this subspace:
+            </p>
+            <div class="formula" aria-label="Restricted nullity condition">
+              \[ \mathcal{E}\cap\ker\mathbf{A}=\{0\}. \]
+            </div>
+            <p>
+              For a single channel this reduces to $\mathbf{A}\boldsymbol{e}\neq0$. Under this
+              condition, and the stated positivity and connectivity assumptions, the fixed-reference
+              HQS map is contractive for every $\rho&gt;0$. The DRS map is contractive for every
+              $\mu&gt;0$ and $\beta\in(0,1]$. Both converge globally at a linear rate to unique
+              fixed points for their respective fixed operators. The paper also establishes
+              linear convergence for PnP-PGD and RED-GD under their step-size conditions.
+            </p>
+            <p class="fine">
+              These guarantees apply after the finite adaptive warm-up, with the reference, noise
+              level and solver parameters held fixed. The analysis includes multichannel and
+              complex-valued imaging models.
+            </p>
+          </div>
+        </div>
+        <div class="ssd-convergence-grid">
+          <figure class="wide-figure">
+            <a class="figure-link" href="../assets/ssd/deblur_convergence.pdf" target="_blank" rel="noopener" aria-label="Open deblurring convergence PDF in new tab">
+              <img src="../assets/ssd/deblur_convergence.png" alt="Deblurring PSNR and successive-iterate difference for DSG-SSD and Metro-SSD before and after 30 warm-up iterations" width="2529" height="1354" loading="lazy">
+            </a>
+            <figcaption><strong>Deblurring.</strong> PnP-HQS, kernel 4, $\nu=0.05$, $Q=30$.</figcaption>
+          </figure>
+          <figure class="wide-figure">
+            <a class="figure-link" href="../assets/ssd/SR_convergence.pdf" target="_blank" rel="noopener" aria-label="Open superresolution convergence PDF in new tab">
+              <img src="../assets/ssd/SR_convergence.png" alt="Superresolution PSNR and successive-iterate difference for DSG-SSD and Metro-SSD before and after 30 warm-up iterations" width="2529" height="1354" loading="lazy">
+            </a>
+            <figcaption><strong>Superresolution.</strong> PnP-HQS, $2\times$, kernel 1, $\nu=0.03$, $Q=30$.</figcaption>
+          </figure>
+          <figure class="wide-figure">
+            <a class="figure-link" href="../assets/ssd/MRI_convergence.pdf" target="_blank" rel="noopener" aria-label="Open MRI convergence PDF in new tab">
+              <img src="../assets/ssd/MRI_convergence.png" alt="MRI PSNR and successive-iterate difference for DSG-SSD and Metro-SSD before and after 200 warm-up iterations" width="2529" height="1354" loading="lazy">
+            </a>
+            <figcaption><strong>MRI.</strong> PnP-DRS, $2\times$ single-coil PD, $\nu=0.002$, $Q=200$.</figcaption>
+          </figure>
+        </div>
+        <p class="ssd-explanation">
+          Mean curves and one-standard-deviation bands show PSNR and normalized successive-iterate
+          differences, $\operatorname{Dist}(\boldsymbol{x}_k,\boldsymbol{x}_{k-1})=\|\boldsymbol{x}_k-\boldsymbol{x}_{k-1}\|_2/\sqrt{CHL}$
+          (evaluated on denoised images $\boldsymbol{u}_k$ for MRI). The red dashed line marks the
+          end of warm-up. After freezing, PSNR stabilizes and the successive differences reach the
+          $10^{-6}$ tolerance, consistent with contractivity. Click any plot to open the original vector PDF.
+        </p>
+      </section>
+      <section class="section ssd-section" id="results">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" style="margin-bottom:16px">Visual results</p>
+            <h2>One learned prior.<br>Three imaging problems.</h2>
+          </div>
+          <p>
+            Examples from the current manuscript show both denoisers applied to different forward
+            models without task-specific retraining. Full comparison panels include the reference
+            and reported PSNRs.
+          </p>
+        </div>
+        <div class="ssd-stack">
+          <figure class="wide-figure">
+            <button class="figure-link" data-enlarge="SSD · motion deblurring visual comparison" aria-label="Enlarge motion deblurring comparison">
+              <img src="../assets/ssd/deblurring.png" alt="Motion deblurring of man: blurry, ProxPnP-PGD, GSPnP-HQS, DPIR, DSG-SSD, Metro-SSD, clean" width="3218" height="596" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Motion deblurring (PnP-HQS).</strong> CBSD68 “man” example, kernel 2,
+              noise $\nu=0.05$. DSG-SSD and Metro-SSD give 26.20 and 26.19 dB, respectively.
+            </figcaption>
+          </figure>
+          <figure class="wide-figure">
+            <button class="figure-link" data-enlarge="SSD · superresolution visual comparison" aria-label="Enlarge superresolution comparison">
+              <img src="../assets/ssd/superresolution.png" alt="Two-times watch superresolution: bicubic, ProxPnP-alphaPGD, GSPnP-HQS, DPIR, DSG-SSD, Metro-SSD, clean" width="3218" height="596" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>$2\times$ superresolution (PnP-HQS).</strong> General100 “watch” example,
+              kernel 3, $\nu=0.03$. DSG-SSD and Metro-SSD recover fine details; the zoomed insets
+              reveal artifacts in GSPnP-HQS even though its PSNR is higher on this example.
+            </figcaption>
+          </figure>
+          <figure class="wide-figure">
+            <button class="figure-link" data-enlarge="SSD · multicoil MRI visual comparison" aria-label="Enlarge MRI comparison">
+              <img src="../assets/ssd/mri.png" alt="Four-fold multicoil knee MRI: zero-fill, ProxPnP-DRS, GSPnP-HQS, DEAL, DSG-SSD, Metro-SSD, clean" width="3218" height="813" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Accelerated MRI (PnP-DRS).</strong> FastMRI $4\times$ multicoil PD knee
+              reconstruction, $\nu=0.002$. DSG-SSD and Metro-SSD achieve 43.91 and 43.96 dB,
+              respectively, in this example.
+            </figcaption>
+          </figure>
+        </div>
+        <p class="ssd-explanation">
+          Across the evaluated Gaussian-denoiser-based methods, SSDs perform strongly on motion
+          deblurring and MRI and remain competitive on Gaussian deblurring and superresolution.
+          The reconstructions use 100 iterations for deblurring and superresolution (30 warm-up)
+          and 500 for MRI (200 warm-up).
+        </p>
+      </section>
+      <section class="section ssd-section" id="guarantees">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" style="margin-bottom:16px">Quality and convergence</p>
+            <h2>Strong results with<br>structural guarantees.</h2>
+          </div>
+          <p>
+            Compare reconstruction quality alongside the level of convergence guarantee across
+            the imaging tasks. The SSDs retain their structural guarantees while achieving
+            competitive reconstruction PSNR.
+          </p>
+        </div>
+        <figure class="wide-figure">
+          <a class="figure-link" href="../assets/ssd/psnr_vs_guarantees.pdf" target="_blank" rel="noopener" aria-label="Open PSNR versus convergence guarantees PDF in new tab">
+            <img src="../assets/ssd/psnr_vs_guarantees.png" alt="Mean reconstruction PSNR grouped by empirical, soft and global guarantees for motion deblurring, Gaussian deblurring, superresolution and MRI; radar plot of best PSNRs by setting" width="2916" height="1252" loading="lazy">
+          </a>
+          <figcaption>
+            <strong>Reconstruction quality by level of theoretical guarantee.</strong>
+            The four band panels show mean PSNR over the indicated settings. The radar plot
+            summarizes the best performance within each guarantee level using min–max scaling
+            separately on each spoke, with DSG-SSD and Metro-SSD identified individually. Click to open the original vector PDF.
+          </figcaption>
+        </figure>
+      </section>
+      <!-- EDIT: update this link and add the arXiv and code URLs when available. -->
+      <section class="section ssd-section" id="resources">
+        <h2>Manuscript and resources</h2>
+        <p class="ssd-explanation">
+          Trishit Mukherjee*, Arghya Sinha*, and Kunal N. Chaudhury.
+          <em>Trainable Symmetric Stochastic Denoisers for Convergent High-Quality Image Reconstruction.</em>
+          * Equal contribution.
+        </p>
+        <div class="link-row">
+          <a class="button primary" href="https://openreview.net/forum?id=BIaYwsXw57">Earlier manuscript on OpenReview</a>
+          <!-- <a class="button" href="ARXIV_URL">arXiv paper</a> -->
+          <!-- <a class="button" href="CODE_URL">Code</a> -->
+        </div>
+        <div class="related">
+          <a href="../index.html#research">All research</a>
+          <a href="nectr.html">Related project: NECTR</a>
+          <a href="neural-shift-cuda.html">Related software: neural_shift_cuda</a>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 Trishit Mukherjee</span>
+        <span>Figures from the current SSD manuscript.</span>
+      </div>
+    </footer>
+    <dialog class="lightbox" aria-label="Enlarged research figure">
+      <div class="lightbox-header">
+        <span class="lightbox-title"></span>
+        <button class="button" data-close>Close</button>
+      </div>
+      <img alt="">
+    </dialog>
+  </body>
+</html>
