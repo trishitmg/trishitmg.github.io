@@ -41,7 +41,7 @@
 <text x="796" y="350">sum pair</text>
 </g>
 <rect x="439" y="422" width="198" height="54" rx="4" fill="#2358cf"/>
-<text x="538" y="457" fill="#fff" font-family="STIX Two Math,Cambria Math,Times New Roman,serif" font-size="23">(𝒦x, δ)</text>
-<text x="538" y="520" fill="#111b2e" font-family="STIX Two Math,Cambria Math,Times New Roman,serif" font-size="20">Normalize: 𝒟(x) = (𝒦x) ⊘ δ</text>
+<text x="538" y="457" fill="#fff" font-family="STIX Two Math,Cambria Math,Times New Roman,serif" font-size="23">(<tspan font-weight="bold">K</tspan><tspan font-weight="bold" font-style="italic">x</tspan>, <tspan font-weight="bold" font-style="italic">δ</tspan>)</text>
+<text x="538" y="520" fill="#111b2e" font-family="STIX Two Math,Cambria Math,Times New Roman,serif" font-size="20">Normalize: <tspan font-weight="bold">W</tspan><tspan font-weight="bold" font-style="italic">x</tspan> = (<tspan font-weight="bold">K</tspan><tspan font-weight="bold" font-style="italic">x</tspan>) ⊘ <tspan font-weight="bold" font-style="italic">δ</tspan></text>
 </g>
 </svg>

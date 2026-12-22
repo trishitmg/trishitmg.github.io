@@ -1,10 +1,12 @@
 # Trishit Mukherjee — research portfolio
 
-A static academic website with a homepage, two publication pages, and a research software page:
+A static academic website with a homepage, four research project pages, and a research software page:
 
+- **SSD**: Trainable Symmetric Stochastic Denoisers for Convergent High-Quality Image Reconstruction.
+- **SAND**: Stochastic Affinity Neural Denoisers for Convergent Reconstruction (starter page).
 - **NECTR — ICML 2026**: Trainable Nonexpansive Denoisers for Contractive Image Reconstruction.
 - **CoSTA — ECCV 2026**: Stabilizing Deep Reconstruction Operators with Contractive Anchoring.
-- **neural_shift_cuda — research software**: CUDA acceleration for the kernel aggregation in NECTR and related denoisers.
+- **neural_shift_cuda — research software**: CUDA acceleration for symmetric and asymmetric kernel aggregation in NECTR, SSD and SAND.
 
 Includes published research figures, accessible image-comparison sliders, figure enlargement, paper/code links, citation copying, and the current one-page CV. The comparisons show saved paper outputs; they do not run a neural network in the browser.
 
@@ -21,6 +23,8 @@ See [GITHUB_PAGES_GUIDE.md](GITHUB_PAGES_GUIDE.md) for the full setup, editing, 
 | File | Purpose |
 | --- | --- |
 | `index.html` | Homepage biography, contact details, and project cards |
+| `projects/ssd.html` | SSD architecture, normalizations, reconstruction, results |
+| `projects/sand.html` | SAND starter: directed affinities, normalization, convergence and reconstruction; add public paper/code and figures later |
 | `projects/nectr.html` | NECTR project text, links, figures, and citation |
 | `projects/costa.html` | CoSTA project text, links, figures, and citation |
 | `projects/neural-shift-cuda.html` | CUDA aggregation explanation, reported benchmarks, and code links |
