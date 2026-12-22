@@ -74,6 +74,21 @@
         gap: 16px;
         margin-top: 28px;
       }
+      /* Keep SSD figures close to their natural aspect ratio. */
+      .ssd-compact-figure {
+        padding: 12px;
+      }
+      .ssd-compact-figure img {
+        width: 100%;
+        height: auto;
+        max-height: none;
+      }
+      .ssd-compact-figure figcaption {
+        margin-top: 12px;
+      }
+      .ssd-convergence-grid {
+        align-items: start;
+      }
       .ssd-convergence-grid .wide-figure {
         min-width: 0;
         padding: 12px;
@@ -85,7 +100,6 @@
         min-width: 0;
       }
       .ssd-explanation {
-        max-width: 78ch;
         color: var(--muted);
         margin-top: 18px;
       }
@@ -199,16 +213,16 @@
             <p>
               Building on <a href="nectr.html">NECTR</a>, the SSD separates nonlinear affinity
               prediction from linear image aggregation. A neural predictor produces positive
-              spatial weight maps from a reference image $\mathbf{z}$ and noise level $\sigma$:
+              spatial weight maps from a reference image $\boldsymbol{z}$ and noise level $\sigma$:
             </p>
             <div class="formula" aria-label="Neural affinity predictor">
               \[
-              \mathcal{N}_\theta(\mathbf{z};\sigma)=\bigl(\boldsymbol{k}_\pi(\mathbf{z})\bigr)_{\pi\in\mathcal{G}_+},
-              \qquad \boldsymbol{k}_\pi(\mathbf{z})\in\mathbb{R}_{++}^{C\times H\times L}.
+              \mathcal{N}_\theta(\boldsymbol{z};\sigma)=\bigl(\boldsymbol{k}_\pi(\boldsymbol{z})\bigr)_{\pi\in\mathcal{G}_+},
+              \qquad \boldsymbol{k}_\pi(\boldsymbol{z})\in\mathbb{R}_{++}^{C\times H\times L}.
               \]
             </div>
             <p>
-              The weights determine which neighbors contribute to each pixel. Once $\mathbf{z}$
+              The weights determine which neighbors contribute to each pixel. Once $\boldsymbol{z}$
               and $\sigma$ are fixed, the denoiser is linear in the reconstruction variable
               $\boldsymbol{x}$. The learned predictor can therefore be expressive, while the
               aggregation operator admits direct spectral analysis.
@@ -241,7 +255,7 @@
             across shifts, and positive head mixing produces channel-specific weight maps.
           </p>
         </div>
-        <figure class="wide-figure">
+        <figure class="wide-figure ssd-compact-figure">
           <button class="figure-link" data-enlarge="SSD · shared affinity predictor" aria-label="Enlarge SSD architecture">
             <img src="../assets/ssd/architecture.png" alt="DRUNet encoder-decoder, dense features, shifted queries, central key, pairwise multi-head attention and positive weight mixing" width="1774" height="887" loading="lazy">
           </button>
@@ -258,13 +272,21 @@
               A DRUNet encoder-decoder with widths $(64,128,256,384)$, residual blocks and skip
               connections produces $F=192$ full-resolution features. LayerNorm acts across channels.
             </p>
+            <div class="formula" aria-label="Feature extraction">
+              \[ \boldsymbol{f}=\mathcal{F}([\boldsymbol{z}\mid\sigma\boldsymbol{e}]). \]
+            </div>
           </li>
           <li>
             <h3>Pairwise attention</h3>
             <p>
               Two $1\times1$ convolutions form query and key tensors with $m=8$ heads and head
               dimension $d=96$. Circular padding supplies the shifted query windows; each uses a shared central key.
+              <!-- Query and key projections are normalized independently within each head. -->
             </p>
+            <div class="formula" aria-label="Scaled pairwise attention and shift softmax">
+              \[ \boldsymbol{s}_\pi=\frac{1}{\sqrt{d}}\langle\mathcal{Q}_\pi,\mathcal{K}_{\mathrm{key}}\rangle_d, \]
+              \[ \widetilde{\boldsymbol{\omega}}=\operatorname{softmax}_J\bigl(\operatorname{stack}_{\pi\in\mathcal{G}_+}(\boldsymbol{s}_\pi)\bigr). \]
+            </div>
           </li>
           <li>
             <h3>Positive head mixing</h3>
@@ -272,25 +294,11 @@
               Softmax along the shift axis and Softplus-constrained mixing coefficients yield
               strictly positive weights for each image channel.
             </p>
+            <div class="formula" aria-label="Positive head mixing">
+              \[ \boldsymbol{k}_{\mathcal{G}_+}(\boldsymbol{z})=\widetilde{\boldsymbol{\omega}}\times_{\mathrm{head}}\operatorname{softplus}(\mathbf{V}_{\mathrm O}). \]
+            </div>
           </li>
         </ul>
-        <div class="ssd-explanation">
-          <p>
-            More precisely, the feature extractor maps $[\mathbf{z}\mid\sigma\boldsymbol{e}]$ to
-            $\boldsymbol{f}=\mathcal{F}([\mathbf{z}\mid\sigma\boldsymbol{e}])$.
-            The query and key projections are normalized independently within each head. For a
-            shift $\pi$, the scaled dot product between the shifted query and the central key is
-          </p>
-        </div>
-        <div class="formula" aria-label="Scaled pairwise attention and positive head mixing">
-          \[
-          \begin{aligned}
-          \boldsymbol{s}_\pi &amp;=\frac{1}{\sqrt{d}}\langle\mathcal{Q}_\pi,\mathcal{K}_{\mathrm{key}}\rangle_d, \\
-          \widetilde{\boldsymbol{\omega}}&amp;=\operatorname{softmax}_J\bigl(\operatorname{stack}_{\pi\in\mathcal{G}_+}(\boldsymbol{s}_\pi)\bigr), \\
-          \boldsymbol{k}_{\mathcal{G}_+}(\mathbf{z})&amp;=\widetilde{\boldsymbol{\omega}}\times_{\mathrm{head}}\operatorname{softplus}(\mathbf{V}_{\mathrm O}).
-          \end{aligned}
-          \]
-        </div>
         <p class="ssd-explanation">
           Since the DRUNet and projections are evaluated just once per reference, each additional
           scored shift requires only a query–key dot product. The same feature tensors are reused
@@ -309,12 +317,10 @@
               $P_\pi$ of a cyclic translation satisfies $P_\pi^{\mathsf{T}}=P_{\pi^{-1}}$.
               Let $\mathcal{I}_+$ contain one representative from each nonidentity inverse pair in
               the radius-$R$ window, with $\mathcal{G}_+=\{\pi_{\mathrm{id}}\}\cup\mathcal{I}_+$.
-              We predict only $J=2R^2+2R+1$ maps, giving $J=61$ at $R=5$ (when
-              $2R&lt;\min\{H,L\}$).
             </p>
             <p>
-              For maps $b=(b_\pi)_{\pi\in\mathcal{G}_+}$, define the paired aggregation
-              $\mathcal{B}$. Here $\odot$ and $\oslash$ denote pointwise multiplication and division.
+              We predict only $J=2R^2+2R+1$ maps, giving $J=61$ at $R=5$ (when
+              $2R&lt;\min\{H,L\}$). For maps $b=(b_\pi)_{\pi\in\mathcal{G}_+}$, define the paired aggregation $\mathcal{B}$. Here $\odot$ and $\oslash$ denote pointwise multiplication and division.
             </p>
           </div>
         </div>
@@ -328,19 +334,19 @@
         </div>
         <div class="formula" aria-label="Unnormalized symmetric kernel and degree image">
           \[
-          \mathbf{K}(\boldsymbol{x};\mathbf{z})=\mathcal{B}(\boldsymbol{x};\boldsymbol{k}(\mathbf{z})),
-          \qquad \boldsymbol{\delta}=\mathbf{K}(\boldsymbol{e};\mathbf{z}).
+          \mathbf{K}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}(\boldsymbol{x};\boldsymbol{k}(\boldsymbol{z})),
+          \qquad \boldsymbol{\delta}=\mathbf{K}(\boldsymbol{e};\boldsymbol{z}).
           \]
         </div>
         <p class="ssd-explanation">
           The identity appears once; each nonidentity contribution is paired with its adjoint,
-          using the same predicted weight map. Thus $\mathbf{K}(\cdot;\mathbf{z})$ is self-adjoint
+          using the same predicted weight map. Thus $\mathbf{K}(\cdot;\boldsymbol{z})$ is self-adjoint
           and positivity preserving. The all-ones image $\boldsymbol{e}$ gives the degree image
           $\boldsymbol{\delta}$. Connected translations and strictly positive weights (including
           the identity) ensure that each channel block is primitive.
         </p>
         <div class="ssd-stack">
-          <figure class="wide-figure">
+          <figure class="wide-figure ssd-compact-figure">
             <a class="figure-link" href="../assets/ssd/castle_stencils.pdf" target="_blank" rel="noopener" aria-label="Open local affinity stencils PDF in new tab">
               <img src="../assets/ssd/castle_stencils.png" alt="Learned local affinity stencils for a castle edge and flat region at noise levels 5, 25, and 50, comparing Metro-SSD and DSG-SSD" width="2866" height="757" loading="lazy">
             </a>
@@ -372,8 +378,8 @@
             <div class="formula" aria-label="Symmetric degree scaling">
               \[
               \begin{aligned}
-              \mathbf{K}_{\mathrm S}(\boldsymbol{x};\mathbf{z})=\boldsymbol{\delta}^{-1/2}\odot\mathbf{K}(\boldsymbol{\delta}^{-1/2}\odot\boldsymbol{x};\mathbf{z}),\quad
-              \alpha=\|\mathbf{K}_{\mathrm S}(\boldsymbol{e};\mathbf{z})\|_\infty^{-1}.
+              \mathbf{K}_{\mathrm S}(\boldsymbol{x};\boldsymbol{z})=\boldsymbol{\delta}^{-1/2}\odot\mathbf{K}(\boldsymbol{\delta}^{-1/2}\odot\boldsymbol{x};\boldsymbol{z}),\quad
+              \alpha=\|\mathbf{K}_{\mathrm S}(\boldsymbol{e};\boldsymbol{z})\|_\infty^{-1}.
               \end{aligned}
               \]
             </div>
@@ -381,7 +387,7 @@
             <div class="formula" aria-label="DSG-SSD normalized denoiser">
               \[
               \begin{aligned}
-              \mathbf{W}_{\mathrm S}(\boldsymbol{x};\mathbf{z})=\alpha\mathbf{K}_{\mathrm S}(\boldsymbol{x};\mathbf{z})+\bigl(\boldsymbol{e}-\alpha\mathbf{K}_{\mathrm S}(\boldsymbol{e};\mathbf{z})\bigr)\odot\boldsymbol{x}.
+              \mathbf{W}_{\mathrm S}(\boldsymbol{x};\boldsymbol{z})=\alpha\mathbf{K}_{\mathrm S}(\boldsymbol{x};\boldsymbol{z})+\bigl(\boldsymbol{e}-\alpha\mathbf{K}_{\mathrm S}(\boldsymbol{e};\boldsymbol{z})\bigr)\odot\boldsymbol{x}.
               \end{aligned}
               \]
             </div>
@@ -393,8 +399,8 @@
             <div class="formula" aria-label="Metropolis endpoint scaling">
               \[
               \begin{aligned}
-              \boldsymbol{\omega}_\pi=\boldsymbol{k}_\pi(\mathbf{z})\oslash\max(\boldsymbol{\delta},P_\pi\boldsymbol{\delta}),\quad
-              \mathbf{K}_{\mathrm M}(\boldsymbol{x};\mathbf{z})=\mathcal{B}(\boldsymbol{x};\boldsymbol{\omega}).
+              \boldsymbol{\omega}_\pi=\boldsymbol{k}_\pi(\boldsymbol{z})\oslash\max(\boldsymbol{\delta},P_\pi\boldsymbol{\delta}),\quad
+              \mathbf{K}_{\mathrm M}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}(\boldsymbol{x};\boldsymbol{\omega}).
               \end{aligned}
               \]
             </div>
@@ -402,7 +408,7 @@
             <div class="formula" aria-label="Metro-SSD normalized denoiser">
               \[
               \begin{aligned}
-              \mathbf{W}_{\mathrm M}(\boldsymbol{x};\mathbf{z})=\mathbf{K}_{\mathrm M}(\boldsymbol{x};\mathbf{z})+\bigl(\boldsymbol{e}-\mathbf{K}_{\mathrm M}(\boldsymbol{e};\mathbf{z})\bigr)\odot\boldsymbol{x}.
+              \mathbf{W}_{\mathrm M}(\boldsymbol{x};\boldsymbol{z})=\mathbf{K}_{\mathrm M}(\boldsymbol{x};\boldsymbol{z})+\bigl(\boldsymbol{e}-\mathbf{K}_{\mathrm M}(\boldsymbol{e};\boldsymbol{z})\bigr)\odot\boldsymbol{x}.
               \end{aligned}
               \]
             </div>
@@ -411,7 +417,7 @@
         <p class="ssd-explanation">
           Both schemes leave an already symmetric stochastic kernel unchanged. For a fixed
           reference, with positive weights and connected shifts, both yield linear, self-adjoint,
-          positivity-preserving operators with $\mathbf{W}(\boldsymbol{e};\mathbf{z})=\boldsymbol{e}$,
+          positivity-preserving operators with $\mathbf{W}(\boldsymbol{e};\boldsymbol{z})=\boldsymbol{e}$,
           $\|\mathbf{W}\|_2=1$, and primitive channel blocks. The spectra lie in $(-1,1]$; positive
           semidefiniteness is not required for the fixed-point convergence results.
         </p>
@@ -458,28 +464,124 @@
           </div>
           <div>
             <p>
-              During a finite warm-up of $Q$ iterations, the input to the denoiser serves as the
-              reference. For HQS this is the current data-fidelity proximal output; for DRS this
-              is $\boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k$. The last such input becomes
-              $\mathbf{z}_\star$, and the normalized operator
-              $\mathbf{W}_\star=\mathbf{W}(\cdot;\mathbf{z}_\star)$ is fixed thereafter.
+              Both PnP algorithms use a finite warm-up of $Q$ iterations, during which the input
+              to the denoiser also serves as its reference. The last reference is retained as
+              $\boldsymbol{z}_\star$, and the denoiser is subsequently held fixed as
+              $\mathbf{W}_\star=\mathbf{W}(\cdot;\boldsymbol{z}_\star)$ for another $N$ iterations.
+              The data-fidelity step is the proximal operator
             </p>
-            <p>Deblurring and superresolution use PnP-HQS in the fixed-reference phase:</p>
-            <div class="formula" aria-label="Fixed-reference PnP-HQS">
-              \[ \boldsymbol{x}_{k+1}=\mathbf{W}_\star(\operatorname{prox}_{\rho f}(\boldsymbol{x}_k)),\qquad k\geq Q. \]
+            <div class="formula" aria-label="Data-fidelity proximal operator">
+              \[
+              \operatorname{prox}_{\tau f}(\boldsymbol{x})=
+              \arg\min_{\boldsymbol{v}}\left\{\tfrac12\|\boldsymbol{v}-\boldsymbol{x}\|_2^2+\tau f(\boldsymbol{v})\right\},
+              \qquad \tau&gt;0.
+              \]
             </div>
             <p>
-              MRI uses denoiser-first PnP-DRS with the half-averaged denoiser
-              $(\mathrm{Id}+\mathbf{W}_\star)/2$. Its reflected denoiser is $\mathbf{W}_\star$,
-              and the fixed-reference DRS update map is
+              Initialize $\boldsymbol{z}_\star=\boldsymbol{x}_0$. If $Q=0$, this initial image
+              remains the reference. The proximal step sizes and denoising noise levels
+              can change when warm-up ends; the normalized weights are then cached and reused.
             </p>
-            <div class="formula" aria-label="Fixed-reference PnP-DRS update map">
+          </div>
+        </div>
+        <div class="ssd-normalizations" style="align-items:start">
+          <article class="ssd-normalization">
+            <p class="eyebrow">Deblurring and superresolution</p>
+            <h3>PnP-HQS</h3>
+            <p>
+              Half-quadratic splitting alternates a data-fidelity proximal step with denoising.
+              Start from $\boldsymbol{x}_0$.
+            </p>
+            <p><strong>Warm-up ($0\leq k&lt;Q$).</strong> Use the proximal output as both input and reference, with step size $\rho_{\mathrm w}$ and noise level $\sigma_{\mathrm w}$.</p>
+            <div class="formula" aria-label="PnP-HQS warm-up iterations">
               \[
               \begin{aligned}
+              \boldsymbol{z}_\star &amp;\gets \operatorname{prox}_{\rho_{\mathrm w} f}(\boldsymbol{x}_k), \\
+              \boldsymbol{x}_{k+1} &amp;\gets \mathbf{W}(\boldsymbol{z}_\star;\boldsymbol{z}_\star).
+              \end{aligned}
+              \]
+            </div>
+            <p><strong>Fixed reference ($Q\leq k&lt;Q+N$).</strong> Freeze $\boldsymbol{z}_\star$, construct $\mathbf{W}_\star$ at noise level $\sigma$, and use step size $\rho$.</p>
+            <div class="formula" aria-label="Fixed-reference PnP-HQS iterations">
+              \[
+              \boldsymbol{x}_{k+1}=\mathbf{W}_\star\bigl(\operatorname{prox}_{\rho f}(\boldsymbol{x}_k)\bigr).
+              \]
+            </div>
+            <p>Return the final denoised image $\boldsymbol{x}_{Q+N}$.</p>
+          </article>
+          <article class="ssd-normalization">
+            <p class="eyebrow">MRI reconstruction</p>
+            <h3>PnP-DRS</h3>
+            <p>
+              Denoiser-first Douglas–Rachford splitting uses the half-averaged denoiser
+              $(\mathrm{Id}+\mathbf{W})/2$. Here $\boldsymbol{u}_k$ is the denoised image,
+              $\boldsymbol{v}_k$ is the data-fidelity variable, and $\boldsymbol{b}_k$ is the
+              scaled dual variable. Initialize
+              $\boldsymbol{u}_0=\boldsymbol{v}_0=\boldsymbol{x}_0$ and $\boldsymbol{b}_0=0$.
+            </p>
+            <p>
+              <strong>For each iteration ($0\leq k&lt;Q+N$).</strong> Form the denoiser input $\boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k.$
+            </p>
+            <!-- <div class="formula" aria-label="DRS denoiser input">
+              \[ \boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k. \]
+            </div> -->
+            <p>
+              During warm-up ($k&lt;Q$), set $\boldsymbol{z}_\star\gets\boldsymbol{s}_k$ and use
+              $(\tau,\widehat\sigma)=(\mu_{\mathrm w},\sigma_{\mathrm w})$. From $k=Q$ onward,
+              freeze $\boldsymbol{z}_\star$, use $(\tau,\widehat\sigma)=(\mu,\sigma)$,
+              and cache $\mathbf{W}_\star$. The updates, with relaxation $\beta\in(0,1]$, are
+            </p>
+            <div class="formula" aria-label="Denoiser-first PnP-DRS iterations">
+              \[
+              \begin{aligned}
+              \boldsymbol{u}_{k+1}&amp;=\tfrac12\bigl(\boldsymbol{s}_k+\mathbf{W}(\boldsymbol{s}_k;\boldsymbol{z}_\star)\bigr), \\
+              \boldsymbol{r}_{k+1}&amp;=2\beta\boldsymbol{u}_{k+1}+(1-2\beta)\boldsymbol{v}_k+\boldsymbol{b}_k, \\
+              \boldsymbol{v}_{k+1}&amp;=\operatorname{prox}_{\tau f}(\boldsymbol{r}_{k+1}), \\
+              \boldsymbol{b}_{k+1}&amp;=\boldsymbol{r}_{k+1}-\boldsymbol{v}_{k+1}.
+              \end{aligned}
+              \]
+            </div>
+            <p>
+              Evaluate $\mathbf{W}$ at noise level $\widehat\sigma$; after warm-up this is the
+              fixed operator $\mathbf{W}_\star$. Return $\boldsymbol{u}_{Q+N}$ as the reconstructed image.
+            </p>
+          </article>
+        </div>
+        <div class="detail-grid">
+          <div>
+            <p class="eyebrow" style="margin-bottom:18px">Convergence guarantees</p>
+            <h2>Contractive iterations after warm-up.</h2>
+          </div>
+          <div>
+            <p>
+              Once the reference is fixed, PnP-HQS is a fixed-point iteration in
+              $\boldsymbol{x}_k$ with the map
+            </p>
+            <div class="formula" aria-label="Fixed-reference HQS map">
+              \[
+              \begin{aligned}
+              \boldsymbol{x}_{k+1}=\mathcal{T}_{\mathrm{HQS}}^{\mathbf{W}_\star}(\boldsymbol{x}_k), \qquad
+              \mathcal{T}_{\mathrm{HQS}}^{\mathbf{W}_\star}=\mathbf{W}_\star\circ\operatorname{prox}_{\rho f}.
+              \end{aligned}
+              \]
+            </div>
+            <p>
+              In DRS, the reflection of the half-averaged denoiser is precisely $\mathbf{W}_\star$.
+              For quadratic data fidelity, after the first fixed-reference update, the auxiliary
+              state $\boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k$ follows
+            </p>
+            <div class="formula" aria-label="Fixed-reference DRS map">
+              \[
+              \begin{aligned}
+              \boldsymbol{s}_{k+1}=\mathcal{T}_{\mathrm{DRS}}^{\mathbf{W}_\star}(\boldsymbol{s}_k), \qquad
               \mathcal{T}_{\mathrm{DRS}}^{\mathbf{W}_\star}=(1-\beta)\mathrm{Id}+\beta(2\operatorname{prox}_{\mu f}-\mathrm{Id})\circ\mathbf{W}_\star.
               \end{aligned}
               \]
             </div>
+            <p>
+              The denoised image $\boldsymbol{u}_{k+1}=(\boldsymbol{s}_k+\mathbf{W}_\star(\boldsymbol{s}_k))/2$
+              inherits the linear convergence of the auxiliary state by firm-nonexpansiveness.
+            </p>
             <p>
               The channelwise constant subspace
               $\mathcal{E}=\operatorname{Fix}(\mathbf{W}_\star)=\operatorname{span}_{\mathbb{F}}\{\boldsymbol{e}_1,\ldots,\boldsymbol{e}_C\}$
@@ -505,23 +607,29 @@
           </div>
         </div>
         <div class="ssd-convergence-grid">
-          <figure class="wide-figure">
+          <figure class="wide-figure ssd-compact-figure">
             <a class="figure-link" href="../assets/ssd/deblur_convergence.pdf" target="_blank" rel="noopener" aria-label="Open deblurring convergence PDF in new tab">
               <img src="../assets/ssd/deblur_convergence.png" alt="Deblurring PSNR and successive-iterate difference for DSG-SSD and Metro-SSD before and after 30 warm-up iterations" width="2529" height="1354" loading="lazy">
             </a>
-            <figcaption><strong>Deblurring.</strong> PnP-HQS, kernel 4, $\nu=0.05$, $Q=30$.</figcaption>
+            <figcaption><strong>Motion Deblurring.</strong> PnP-HQS. 
+              <!-- $\text{kernel } 4, \nu=0.05, Q=30$. -->
+            </figcaption>
           </figure>
-          <figure class="wide-figure">
+          <figure class="wide-figure ssd-compact-figure">
             <a class="figure-link" href="../assets/ssd/SR_convergence.pdf" target="_blank" rel="noopener" aria-label="Open superresolution convergence PDF in new tab">
               <img src="../assets/ssd/SR_convergence.png" alt="Superresolution PSNR and successive-iterate difference for DSG-SSD and Metro-SSD before and after 30 warm-up iterations" width="2529" height="1354" loading="lazy">
             </a>
-            <figcaption><strong>Superresolution.</strong> PnP-HQS, $2\times$, kernel 1, $\nu=0.03$, $Q=30$.</figcaption>
+            <figcaption><strong>$2\times$ SR.</strong> PnP-HQS. 
+              <!-- $2\times \text{ kernel } 1, \nu=0.03, Q=30$. -->
+            </figcaption>
           </figure>
-          <figure class="wide-figure">
+          <figure class="wide-figure ssd-compact-figure">
             <a class="figure-link" href="../assets/ssd/MRI_convergence.pdf" target="_blank" rel="noopener" aria-label="Open MRI convergence PDF in new tab">
-              <img src="../assets/ssd/MRI_convergence.png" alt="MRI PSNR and successive-iterate difference for DSG-SSD and Metro-SSD before and after 200 warm-up iterations" width="2529" height="1354" loading="lazy">
+              <img src="../assets/ssd/MRI_convergence.png" alt="MRI PSNR and successive-iterate difference for DSG-SSD and Metro-SSD before and after 200 warm-up iterations" width="2535" height="1354" loading="lazy">
             </a>
-            <figcaption><strong>MRI.</strong> PnP-DRS, $2\times$ single-coil PD, $\nu=0.002$, $Q=200$.</figcaption>
+            <figcaption><strong>$2\times$ single-coil PD MRI.</strong> PnP-DRS. 
+            <!-- $\nu=0.002, Q=200$. -->
+            </figcaption>
           </figure>
         </div>
         <p class="ssd-explanation">
@@ -529,7 +637,7 @@
           differences, $\operatorname{Dist}(\boldsymbol{x}_k,\boldsymbol{x}_{k-1})=\|\boldsymbol{x}_k-\boldsymbol{x}_{k-1}\|_2/\sqrt{CHL}$
           (evaluated on denoised images $\boldsymbol{u}_k$ for MRI). The red dashed line marks the
           end of warm-up. After freezing, PSNR stabilizes and the successive differences reach the
-          $10^{-6}$ tolerance, consistent with contractivity. Click any plot to open the original vector PDF.
+          $10^{-6}$ tolerance, consistent with contractivity.
         </p>
       </section>
       <section class="section ssd-section" id="results">
@@ -545,7 +653,7 @@
           </p>
         </div>
         <div class="ssd-stack">
-          <figure class="wide-figure">
+          <figure class="wide-figure ssd-compact-figure">
             <button class="figure-link" data-enlarge="SSD · motion deblurring visual comparison" aria-label="Enlarge motion deblurring comparison">
               <img src="../assets/ssd/deblurring.png" alt="Motion deblurring of man: blurry, ProxPnP-PGD, GSPnP-HQS, DPIR, DSG-SSD, Metro-SSD, clean" width="3218" height="596" loading="lazy">
             </button>
@@ -554,7 +662,7 @@
               noise $\nu=0.05$. DSG-SSD and Metro-SSD give 26.20 and 26.19 dB, respectively.
             </figcaption>
           </figure>
-          <figure class="wide-figure">
+          <figure class="wide-figure ssd-compact-figure">
             <button class="figure-link" data-enlarge="SSD · superresolution visual comparison" aria-label="Enlarge superresolution comparison">
               <img src="../assets/ssd/superresolution.png" alt="Two-times watch superresolution: bicubic, ProxPnP-alphaPGD, GSPnP-HQS, DPIR, DSG-SSD, Metro-SSD, clean" width="3218" height="596" loading="lazy">
             </button>
@@ -564,7 +672,7 @@
               reveal artifacts in GSPnP-HQS even though its PSNR is higher on this example.
             </figcaption>
           </figure>
-          <figure class="wide-figure">
+          <figure class="wide-figure ssd-compact-figure">
             <button class="figure-link" data-enlarge="SSD · multicoil MRI visual comparison" aria-label="Enlarge MRI comparison">
               <img src="../assets/ssd/mri.png" alt="Four-fold multicoil knee MRI: zero-fill, ProxPnP-DRS, GSPnP-HQS, DEAL, DSG-SSD, Metro-SSD, clean" width="3218" height="813" loading="lazy">
             </button>
@@ -602,7 +710,7 @@
             <strong>Reconstruction quality by level of theoretical guarantee.</strong>
             The four band panels show mean PSNR over the indicated settings. The radar plot
             summarizes the best performance within each guarantee level using min–max scaling
-            separately on each spoke, with DSG-SSD and Metro-SSD identified individually. Click to open the original vector PDF.
+            separately on each spoke, with DSG-SSD and Metro-SSD identified individually.
           </figcaption>
         </figure>
       </section>
