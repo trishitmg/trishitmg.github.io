@@ -156,12 +156,12 @@
         </div>
         <p class="red-ccd-explanation">
           Let $\mathbf W$ be a trainable spatiotemporal convolutional operator,
-          $\boldsymbol\nu(\sigma)$ a learned positive diagonal operator, and $\phi$ a
-          componentwise antiderivative of a trainable spline $\psi$. With
+          $\boldsymbol\nu(\sigma)$ a learned positive diagonal operator, and $\boldsymbol\phi$ a
+          componentwise antiderivative of a trainable spline $\boldsymbol\psi$. With
           $\boldsymbol e$ the all-ones vector and $\tau&gt;0$, define
         </p>
         <div class="formula" aria-label="Strongly convex regularizer">
-          \[g(\boldsymbol h)=\left\langle\boldsymbol e,\boldsymbol\nu(\sigma)^{-2}\phi\!\left(\boldsymbol\nu(\sigma)\mathbf W\boldsymbol h\right)\right\rangle+\frac{\tau}{2}\|\boldsymbol h\|_2^2, \qquad \nabla g(\boldsymbol h)=\mathbf W^\top\boldsymbol\nu(\sigma)^{-1}\psi\!\left(\boldsymbol\nu(\sigma)\mathbf W\boldsymbol h\right)+\tau\boldsymbol h.\]
+          \[g(\boldsymbol h)=\left\langle\boldsymbol e,\boldsymbol\nu(\sigma)^{-2}\boldsymbol\phi\!\left(\boldsymbol\nu(\sigma)\mathbf W\boldsymbol h\right)\right\rangle+\frac{\tau}{2}\|\boldsymbol h\|_2^2, \qquad \nabla g(\boldsymbol h)=\mathbf W^\top\boldsymbol\nu(\sigma)^{-1}\boldsymbol\psi\!\left(\boldsymbol\nu(\sigma)\mathbf W\boldsymbol h\right)+\tau\boldsymbol h.\]
         </div>
         <ul class="keypoints">
           <li>
@@ -178,12 +178,14 @@
           <li>
             <h3>Adaptive spline responses</h3>
             <p>
-              Continuous piecewise-linear splines have slopes constrained to $[0,1]$.
-              Channelwise scaling by $\boldsymbol\nu(\sigma)$ adapts them to the
-              denoising strength.
+              Continuous piecewise-linear splines $\boldsymbol\psi$ have slopes constrained to $[0,1]$.
+              Adaptive noise-level scaling by $\boldsymbol\nu(\sigma)$ using unbounded scaling splines $\boldsymbol s$.
             </p>
             <div class="formula" aria-label="Spline slope bounds">
-              \[0\leqslant\psi'\leqslant1\]
+              \[
+              0\leqslant \boldsymbol \psi' \leqslant1, \qquad 
+              \boldsymbol\nu(\sigma) = \frac{\exp^{\boldsymbol s(\sigma)}}{\sigma}
+              \]
             </div>
           </li>
           <li>
@@ -204,10 +206,7 @@
           \[\mathcal D_\sigma(\boldsymbol h)=\boldsymbol h-\gamma\nabla g(\boldsymbol h),\qquad\gamma=(1+2\tau)^{-1}.\]
         </div>
         <p class="red-ccd-explanation">
-          Train $\mathbf W$, $\psi$, $\boldsymbol\nu$ and $\tau$ using mean squared
-          error on clean tissue-response volumes and their Gaussian-corrupted counterparts,
-          with noise levels drawn uniformly from $[0,25/255]$. The AIF-based forward operator
-          is absent from this denoising training procedure.
+          Train $\mathbf W$, $\boldsymbol\psi$, $\boldsymbol\nu$ and $\tau$ using mean squared error on clean tissue-response volumes and their Gaussian-corrupted counterparts, with noise levels drawn uniformly from $[0,25/255]$. The AIF-based forward operator is absent from this denoising training procedure.
         </p>
       </section>
       <section class="section red-ccd-section" id="reconstruction">
@@ -224,12 +223,12 @@
             </p>
             <div class="formula" aria-label="Constrained RED optimization">
               \[
-              \min_{\boldsymbol h}\ F(\boldsymbol h)+\iota_{\mathcal C}(\boldsymbol h),\qquad F=f+\lambda\gamma g,\qquad
+              \arg\min_{\boldsymbol h}\ F(\boldsymbol h)+\iota_{\mathcal C}(\boldsymbol h),\qquad F=f+\lambda\gamma g,\qquad
               f(\boldsymbol h)=\frac12\|\mathbf A\boldsymbol h-\boldsymbol c\|_2^2.\]
             </div>
             <p>
               Forward-backward splitting uses the data gradient
-              $\nabla f(\boldsymbol h)=\mathbf A^\top(\mathbf A\boldsymbol h-\boldsymbol c)$
+              $\nabla f(\boldsymbol h)=\mathbf A^{\!\mathsf T}(\mathbf A\boldsymbol h-\boldsymbol c)$
               and the learned denoising residual:
             </p>
             <div class="formula" aria-label="RED-CCD projected gradient descent">
@@ -295,7 +294,7 @@
             <a class="figure-link" href="../assets/red-ccd/tissue_responses.pdf" target="_blank" rel="noopener" aria-label="Open tissue-response comparisons PDF">
               <img src="../assets/red-ccd/frindel_st.png" alt="Tissue-response curves: ground truth, RED-CCD and Frindel-ST for bi-exponential and pharmacokinetic responses" width="3290" height="1295" loading="lazy">
             </a>
-            <figcaption>RED-CCD versus Frindel-ST. Both panels are from Figure 1; click either to open the complete figure as a PDF.</figcaption>
+            <figcaption>RED-CCD versus Frindel-ST. </figcaption>
           </figure>
         </div>
         <div class="showcase">
@@ -304,9 +303,10 @@
               <img src="../assets/red-ccd/perfusion_maps.png" alt="Ground truth, RED-CCD and oSVD cerebral blood flow, cerebral blood volume and mean transit time maps, with lesion outlines and relative errors" width="1225" height="1242" loading="lazy">
             </a>
             <figcaption>
-              <strong>Figure 2.</strong> Perfusion maps from a representative synthetic test case.
+              <!-- <strong>Figure 2.</strong>  -->
+              Perfusion maps from a representative synthetic test case.
               RED-CCD closely matches the ground truth, while oSVD underestimates CBF and
-              overestimates MTT. Color scales are shared within each row. Click to open the PDF.
+              overestimates MTT. Color scales are shared within each row.
             </figcaption>
           </figure>
           <div>
@@ -352,7 +352,7 @@
             <a class="figure-link" href="../assets/red-ccd/tissue_responses.pdf" target="_blank" rel="noopener" aria-label="Open nominal and broad AIF comparisons PDF">
               <img src="../assets/red-ccd/broad_aif.png" alt="Under a broad AIF, SPINNED-style reconstructions exhibit pronounced oscillations while RED-CCD follows the ground-truth tissue responses more closely" width="3290" height="1295" loading="lazy">
             </a>
-            <figcaption>Broad AIF. SPINNED-style exhibits substantial oscillations, while RED-CCD retains more stable response estimates. From Figure 1.</figcaption>
+            <figcaption>Broad AIF. SPINNED-style exhibits substantial oscillations, while RED-CCD retains more stable response estimates. </figcaption>
           </figure>
         </div>
         <ul class="keypoints">
@@ -371,8 +371,7 @@
         </ul>
         <p class="red-ccd-explanation">
           These mean tissue-response errors are from the AIF generalization experiment.
-          RED-CCD keeps its learned regularizer and regularization parameters fixed
-          ($(\lambda,\sigma)=(1.6,1/255)$), with no retraining or parameter retuning.
+          RED-CCD keeps its learned regularizer and regularization parameters fixed at $(\lambda,\sigma)=(1.6,1/255)$, with no retraining or parameter retuning.
           Reconstruction uses the corresponding forward model and its operator-dependent step size.
         </p>
         <p class="fine">
