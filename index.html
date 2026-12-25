@@ -6,12 +6,12 @@
     <title>Trishit Mukherjee · Computational Imaging Research</title>
     <meta
       name="description"
-      content="Trishit Mukherjee, Junior Research Fellow at IISc. Research on stable image reconstruction, trainable symmetric stochastic, asymmetric substochastic and nonexpansive denoisers, and contractive anchoring. ICML 2026, ECCV 2026, and CUDA acceleration for kernel denoisers."
+      content="Trishit Mukherjee, Junior Research Fellow at IISc. Research on stable image reconstruction, trainable symmetric stochastic, asymmetric substochastic and nonexpansive denoisers, and contractive anchoring. ICML 2026, ECCV 2026, CUDA acceleration for kernel denoisers, and perfusion MRI deconvolution."
     >
     <meta property="og:title" content="Trishit Mukherjee · Computational Imaging Research">
     <meta
       property="og:description"
-      content="Learned image priors with mathematical guarantees. Explore SSD, SAND, NECTR (ICML 2026), CoSTA (ECCV 2026), and neural_shift_cuda."
+      content="Learned image priors with mathematical guarantees. Explore SSD, SAND, NECTR (ICML 2026), CoSTA (ECCV 2026), neural_shift_cuda, and RED-CCD."
     >
     <meta property="og:type" content="website">
     <script src="https://kit.fontawesome.com/de9e9f20a8.js" crossorigin="anonymous"></script>
@@ -247,6 +247,37 @@
               <a class="button primary" href="projects/neural-shift-cuda.html">Project page</a>
               <a class="button" href="https://github.com/trishitmg/neural_shift_cuda">Code</a>
               <a class="button" href="projects/neural-shift-cuda.html#benchmarks">Benchmarks</a>
+            </div>
+          </div>
+        </article>
+        <article class="project" id="red-ccd">
+          <figure class="project-visual" style="padding:12px">
+            <a href="projects/red-ccd.html" aria-label="Explore RED-CCD">
+              <img src="assets/red-ccd/perfusion_maps.png" alt="Ground truth, RED-CCD and oSVD reconstructed CBF, CBV and MTT perfusion maps" width="1225" height="1242" loading="lazy" style="height:auto;max-height:360px">
+            </a>
+            <figcaption>Reconstructed cerebral perfusion maps compared with ground truth. Figure 2.</figcaption>
+          </figure>
+          <div>
+            <p class="project-number">06 / RESEARCH</p>
+            <p class="eyebrow">RED-CCD · Perfusion MRI</p>
+            <h3>Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution</h3>
+            <p class="project-description">
+              A learned strongly convex spatiotemporal regularizer enables nonnegative tissue-response
+              reconstruction with guaranteed linear convergence. Separating the learned prior from the
+              arterial input function provides robustness to changes in the forward model without
+              retraining or parameter retuning.
+            </p>
+            <p class="authors">
+              Debarghya Nandi, <strong>Trishit Mukherjee</strong>, Kunal N. Chaudhury
+            </p>
+            <div class="tags">
+              <span class="tag">DSC-MRI</span>
+              <span class="tag">Denoiser-driven regularization</span>
+              <span class="tag">AIF generalization</span>
+            </div>
+            <div class="link-row">
+              <a class="button primary" href="projects/red-ccd.html">Project page</a>
+              <!-- Add paper and code links when available. -->
             </div>
           </div>
         </article>
