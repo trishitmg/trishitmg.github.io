@@ -492,7 +492,7 @@
               Half-quadratic splitting alternates a data-fidelity proximal step with denoising.
               Start from $\boldsymbol{x}_0$.
             </p>
-            <p><strong>Warm-up ($0\leq k&lt;Q$).</strong> Use the proximal output as both input and reference, with step size $\rho_{\mathrm w}$ and noise level $\sigma_{\mathrm w}$.</p>
+            <p><strong>Warm-up ($0\leqslant k&lt;Q$).</strong> Use the proximal output as both input and reference, with step size $\rho_{\mathrm w}$ and noise level $\sigma_{\mathrm w}$.</p>
             <div class="formula" aria-label="PnP-HQS warm-up iterations">
               \[
               \begin{aligned}
@@ -501,7 +501,7 @@
               \end{aligned}
               \]
             </div>
-            <p><strong>Fixed reference ($Q\leq k&lt;Q+N$).</strong> Freeze $\boldsymbol{z}_\star$, construct $\mathbf{W}_\star$ at noise level $\sigma$, and use step size $\rho$.</p>
+            <p><strong>Fixed reference ($Q\leqslant k&lt;Q+N$).</strong> Freeze $\boldsymbol{z}_\star$, construct $\mathbf{W}_\star$ at noise level $\sigma$, and use step size $\rho$.</p>
             <div class="formula" aria-label="Fixed-reference PnP-HQS iterations">
               \[
               \boldsymbol{x}_{k+1}=\mathbf{W}_\star\bigl(\operatorname{prox}_{\rho f}(\boldsymbol{x}_k)\bigr).
@@ -520,7 +520,7 @@
               $\boldsymbol{u}_0=\boldsymbol{v}_0=\boldsymbol{x}_0$ and $\boldsymbol{b}_0=0$.
             </p>
             <p>
-              <strong>For each iteration ($0\leq k&lt;Q+N$).</strong> Form the denoiser input $\boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k.$
+              <strong>For each iteration ($0\leqslant k&lt;Q+N$).</strong> Form the denoiser input $\boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k.$
             </p>
             <!-- <div class="formula" aria-label="DRS denoiser input">
               \[ \boldsymbol{s}_k=\boldsymbol{v}_k-\boldsymbol{b}_k. \]
