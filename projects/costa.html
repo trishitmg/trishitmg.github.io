@@ -60,16 +60,22 @@
         </p>
         <p class="affiliation">Indian Institute of Science, Bengaluru</p>
         <div class="link-row">
-          <a class="button primary" href="https://arxiv.org/abs/2607.23341">arXiv paper</a>
-          <a class="button" href="https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13">
+          <a class="button primary" href="https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13">
             ECCV publication
+          </a>
+          <a class="button arxiv" href="https://arxiv.org/abs/2607.23341" aria-label="CoSTA on arXiv">
+            <span>CoSTA</span>
+            <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+          </a>
+          <a class="button arxiv" href="https://arxiv.org/abs/2508.01441" aria-label="ViSTA on arXiv">
+            <span>ViSTA</span>
+            <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
           </a>
           <a class="button" href="https://github.com/trishitmg/costa">Code</a>
           <a class="button" href="#citation">BibTeX</a>
         </div>
         <p class="detail-lead">
-          Keep the pretrained denoiser. Stabilize its reconstruction trajectory with a learned
-          contractive anchor.
+          Keep the pretrained denoiser. Stabilize its reconstruction trajectory with a learned contractive anchor.
         </p>
       </section>
       <figure class="wide-figure">
@@ -104,6 +110,14 @@
               CoSTA characterizes the local behavior of the reconstruction operator through a
               stability index. It adaptively mixes the original black-box update with a
               contractive reconstruction operator, whose stable iterates provide an anchor.
+            </p>
+            <p>
+              The underlying idea was first conceptualized in
+              <a href="https://arxiv.org/abs/2508.01441">ViSTA (Viscosity Stabilized
+              Plug-and-Play Reconstruction, 2025)</a>, which uses adaptive averaging with a classical
+              contractive operator to stabilize reconstruction. CoSTA develops this idea further
+              by formalizing stability through a local stability index and learning a lightweight
+              contractive anchor.
             </p>
             <p>
               The anchor uses a lightweight, trainable gradient-step convolutional denoiser

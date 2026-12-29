@@ -141,14 +141,15 @@
         </p>
         <p class="affiliation">Indian Institute of Science, Bengaluru · * Equal contribution</p>
         <div class="link-row">
-          <a class="button primary" href="https://arxiv.org/abs/2612.45010">Arxiv</a>
-          <a class="button" href="https://openreview.net/forum?id=BIaYwsXw57">ICLR OpenReview manuscript</a>          
+          <a class="button arxiv" href="https://arxiv.org/abs/2612.45010" aria-label="Read on arXiv">
+            <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+          </a>
+          <a class="button primary" href="https://openreview.net/forum?id=BIaYwsXw57">ICLR OpenReview manuscript</a>          
           <a class="button" href="https://github.com/trishitmg/SSD">Code</a>
           <a class="button" href="#method">Method</a>
           <a class="button" href="#results">Visual results</a>
-          <!-- Add arXiv and code buttons here once the links are available. -->
         </div>
-        <p class="fine">The OpenReview link points to an earlier version. Current version is submitted to IEEE TIP and is available on arxiv.</p>
+        <p class="fine">The OpenReview link points to an earlier version. Current version is submitted to IEEE TIP and is available on arXiv.</p>
         <p class="detail-lead">
           Learn spatially adaptive affinities with attention, construct a symmetric stochastic
           denoiser, and obtain globally linearly convergent reconstruction iterations once the
@@ -322,15 +323,15 @@
             </p>
             <p>
               We predict only $J=2R^2+2R+1$ maps, giving $J=61$ at $R=5$ (when
-              $2R&lt;\min\{H,L\}$). For maps $b=(b_\pi)_{\pi\in\mathcal{G}_+}$, define the paired aggregation $\mathcal{B}$. Here $\odot$ and $\oslash$ denote pointwise multiplication and division.
+              $2R&lt;\min\{H,L\}$). For affinity maps $\boldsymbol{a}=(\boldsymbol{a}_\pi)_{\pi\in\mathcal{G}_+}$, define the paired aggregation $\mathcal{B}$. Here $\odot$ and $\oslash$ denote pointwise multiplication and division.
             </p>
           </div>
         </div>
         <div class="formula" aria-label="Inverse-pair aggregation">
           \[
           \begin{aligned}
-          \mathcal{B}(\boldsymbol{x};b)=b_{\pi_{\mathrm{id}}}\odot\boldsymbol{x}+\sum_{\pi\in\mathcal{I}_+}\left[b_\pi\odot P_\pi\boldsymbol{x}
-          +P_\pi^{\mathsf{T}}(b_\pi\odot\boldsymbol{x})\right].
+          \boldsymbol{a}_{\pi_{\mathrm{id}}}\odot\boldsymbol{x}+\sum_{\pi\in\mathcal{I}_+}\left[\boldsymbol{a}_\pi\odot P_\pi\boldsymbol{x}
+          +P_\pi^{\mathsf{T}}(\boldsymbol{a}_\pi\odot\boldsymbol{x})\right].
           \end{aligned}
           \]
         </div>
@@ -716,18 +717,21 @@
           </figcaption>
         </figure>
       </section>
-      <!-- EDIT: update this link and add the arXiv and code URLs when available. -->
-      <section class="section ssd-section" id="resources">
-        <h2>Manuscript and resources</h2>
-        <p class="ssd-explanation">
-          Trishit Mukherjee*, Arghya Sinha*, and Kunal N. Chaudhury.
-          <em>Trainable Symmetric Stochastic Denoisers for Convergent High-Quality Image Reconstruction.</em>
-          * Equal contribution.
-        </p>
-        <div class="link-row">
-          <a class="button primary" href="https://openreview.net/forum?id=BIaYwsXw57">Earlier manuscript on OpenReview</a>
-          <!-- <a class="button" href="ARXIV_URL">arXiv paper</a> -->
-          <!-- <a class="button" href="CODE_URL">Code</a> -->
+      <section class="section ssd-section" id="citation">
+        <h2>Citation</h2>
+        <pre class="citation" id="ssd-bibtex">@misc{mukherjee2026trainable,
+  title = {Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction},
+  author = {Mukherjee, Trishit and Sinha, Arghya and Chaudhury, Kunal N.},
+  year = {2026},
+  eprint = {2612.45010},
+  archivePrefix = {arXiv},
+  primaryClass = {eess.IV},
+  url = {https://arxiv.org/abs/2612.45010}
+}
+        </pre>
+        <div class="copy-row">
+          <button class="button" type="button" data-copy="ssd-bibtex">Copy BibTeX</button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
         </div>
         <div class="related">
           <a href="../index.html#research">All research</a>
@@ -736,6 +740,20 @@
           <a href="neural-shift-cuda.html#symmetric">Related software: neural_shift_cuda</a>
         </div>
       </section>
+      <!-- <section class="section ssd-section" id="resources">
+        <h2>Manuscript and resources</h2>
+        <p class="ssd-explanation">
+          Trishit Mukherjee*, Arghya Sinha*, and Kunal N. Chaudhury.
+          <em>Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction.</em>
+          * Equal contribution.
+        </p>
+        <div class="link-row">
+          <a class="button primary" href="https://openreview.net/forum?id=BIaYwsXw57">Earlier manuscript on OpenReview</a>
+          <a class="button arxiv" href="https://arxiv.org/abs/2612.45010" aria-label="Read on arXiv">
+            <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+          </a>
+        </div>
+      </section> -->
     </main>
     <footer class="footer">
       <div class="wrap footer-inner">
