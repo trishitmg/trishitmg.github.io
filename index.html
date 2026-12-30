@@ -20,6 +20,39 @@
     <script src="theme.js"></script>
     <link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css">
     <link rel="stylesheet" href="assets/fontawesome/css/brands.min.css">
+    <style>
+      .research-group + .research-group {
+        margin-top: 54px;
+      }
+      .research-group-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2rem, 10vw, 2.15rem);
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        border-left: 3px solid var(--blue);
+        padding-left: 16px;
+        margin: 0 0 22px;
+      }
+      .research-group .project h4 {
+        font-family: Georgia, serif;
+        font-size: 2.1rem;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin: 14px 0 0;
+      }
+      @media (max-width: 850px) {
+        .research-group .project h4 {
+          font-size: 1.8rem;
+        }
+      }
+      @media (max-width: 620px) {
+        .research-group + .research-group {
+          margin-top: 38px;
+        }
+      }
+    </style>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -98,200 +131,210 @@
             operators, and accelerate learned kernel aggregation on GPUs.
           </p>
         </div>
-        <article class="project">
-          <figure class="project-visual">
-            <a href="projects/ssd.html" aria-label="Explore SSD">
-              <img src="assets/ssd/psnr_vs_guarantees.png" alt="Reconstruction PSNR by level of convergence guarantee for motion deblurring, Gaussian deblurring, superresolution and MRI" width="2916" height="1252">
-            </a>
-            <figcaption>Reconstruction PSNR by level of theoretical convergence guarantee.</figcaption>
-          </figure>
-          <div>
-            <p class="project-number">01 / RESEARCH</p>
-            <p class="eyebrow">SSD · DSG-SSD &amp; Metro-SSD</p>
-            <h3>Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction</h3>
-            <p class="project-description">
-              A DRUNet and multi-head attention predictor learns spatial affinities. Two
-              complementary normalizations produce symmetric stochastic denoisers and
-              provably linearly convergent plug-and-play iterations after reference warm-up,
-              under the stated forward-model condition.
-            </p>
-            <p class="authors">
-              <strong>Trishit Mukherjee*</strong>, Arghya Sinha*, Kunal N. Chaudhury (* equal contribution)
-            </p>
-            <div class="tags">
-              <span class="tag">Symmetric stochastic denoisers</span>
-              <span class="tag">Attention</span>
-              <span class="tag">PnP-HQS &amp; PnP-DRS</span>
-            </div>
-            <div class="link-row">
-              <a class="button primary" href="projects/ssd.html">Project page</a>
-              <!-- <a class="button" href="https://openreview.net/forum?id=BIaYwsXw57">OpenReview manuscript</a> -->
-              <a class="button arxiv" href="https://arxiv.org/abs/2612.45010" aria-label="Read on arXiv">
-                <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+        <section class="research-group" id="affinity-denoisers" aria-labelledby="affinity-denoisers-title">
+          <h3 class="research-group-title" id="affinity-denoisers-title"> Affinity-based Neural Kernel Denoisers for Convergent Image Reconstruction</h3>
+          <article class="project">
+            <figure class="project-visual">
+              <a href="projects/ssd.html" aria-label="Explore SSD">
+                <img src="assets/ssd/psnr_vs_guarantees.png" alt="Reconstruction PSNR by level of convergence guarantee for motion deblurring, Gaussian deblurring, superresolution and MRI" width="2916" height="1252">
               </a>
-              <a class="button" href="https://github.com/trishitmg/SSD">Code</a>
+              <figcaption>Reconstruction PSNR by level of theoretical convergence guarantee.</figcaption>
+            </figure>
+            <div>
+              <p class="project-number">01 / RESEARCH</p>
+              <p class="eyebrow">SSD · DSG-SSD &amp; Metro-SSD</p>
+              <h4>Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction</h4>
+              <p class="project-description">
+                A DRUNet and multi-head attention predictor learns spatial affinities. Two
+                complementary normalizations produce symmetric stochastic denoisers and
+                provably linearly convergent plug-and-play iterations after reference warm-up,
+                under the stated forward-model condition.
+              </p>
+              <p class="authors">
+                <strong>Trishit Mukherjee*</strong>, Arghya Sinha*, Kunal N. Chaudhury (* equal contribution)
+              </p>
+              <div class="tags">
+                <span class="tag">Symmetric stochastic denoisers</span>
+                <span class="tag">Attention</span>
+                <span class="tag">PnP-HQS &amp; PnP-DRS</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="projects/ssd.html">Project page</a>
+                <!-- <a class="button" href="https://openreview.net/forum?id=BIaYwsXw57">OpenReview manuscript</a> -->
+                <a class="button arxiv" href="https://arxiv.org/abs/2612.45010" aria-label="Read on arXiv">
+                  <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+                </a>
+                <a class="button" href="https://github.com/trishitmg/SSD">Code</a>
+              </div>
             </div>
-          </div>
-        </article>
-        <article class="project" id="sand">
-          <div class="project-visual" style="padding:32px">
-            <p class="eyebrow">SAND · Research in progress</p>
-            <h3>Directed affinities.<br>Stable iterations.</h3>
-            <p class="project-description">Full-shift prediction and double substochasticity allow asymmetric kernels with spectral convergence guarantees.</p>
-            <div class="link-row"><a class="button" href="projects/sand.html#theory">Explore the convergence theory</a></div>
-          </div>
-          <div>
-            <p class="project-number">02 / RESEARCH</p>
-            <p class="eyebrow">SAND</p>
-            <h3>Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction</h3>
-            <p class="project-description">
-              Learn ordered-pair affinities with an attention predictor and normalize the full-shift
-              kernel to be doubly substochastic. A spectral characterization of frozen PnP
-              iterations establishes linear convergence under the stated measurement-detection
-              and step-size conditions, without requiring a symmetric denoiser.
-            </p>
-            <div class="tags">
-              <span class="tag">Asymmetric affinities</span>
-              <span class="tag">Double substochasticity</span>
-              <span class="tag">Schur stability</span>
+          </article>
+          <article class="project" id="sand">
+            <div class="project-visual" style="padding:32px">
+              <p class="eyebrow">SAND · Research in progress</p>
+              <h4>Directed affinities.<br>Stable iterations.</h4>
+              <p class="project-description">Full-shift prediction and double substochasticity allow asymmetric kernels with spectral convergence guarantees.</p>
+              <div class="link-row"><a class="button" href="projects/sand.html#theory">Explore the convergence theory</a></div>
             </div>
-            <div class="link-row">
-              <a class="button primary" href="projects/sand.html">Project page</a>
-              <a class="button" href="projects/neural-shift-cuda.html#asymmetric">CUDA aggregation</a>
+            <div>
+              <p class="project-number">02 / RESEARCH</p>
+              <p class="eyebrow">SAND</p>
+              <h4>Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction</h4>
+              <p class="project-description">
+                Learn ordered-pair affinities with an attention predictor and normalize the full-shift
+                kernel to be doubly substochastic. A spectral characterization of frozen PnP
+                iterations establishes linear convergence under the stated measurement-detection
+                and step-size conditions, without requiring a symmetric denoiser.
+              </p>
+              <div class="tags">
+                <span class="tag">Asymmetric affinities</span>
+                <span class="tag">Double substochasticity</span>
+                <span class="tag">Schur stability</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="projects/sand.html">Project page</a>
+                <a class="button" href="projects/neural-shift-cuda.html#asymmetric">CUDA aggregation</a>
+              </div>
             </div>
-          </div>
-        </article>
-        <article class="project">
-          <figure class="project-visual">
-            <a href="projects/nectr.html" aria-label="Explore NECTR">
-              <img src="assets/nectr/weights.png" alt="NECTR learned weigths at different noise levels" width="1100" height="330">
-            </a>
-            <figcaption>Learned weigths at different noise levels.</figcaption>
-          </figure>
-          <div>
-            <p class="project-number">03 / ICML 2026</p>
-            <p class="eyebrow">NECTR</p>
-            <h3>Trainable Nonexpansive Denoisers for Contractive Image Reconstruction</h3>
-            <p class="project-description">
-              Learned similarities meet controlled aggregation. A permutation-based denoiser
-              yields a provably contractive PnP-HQS reconstruction operator under the paper’s
-              assumptions.
-            </p>
-            <p class="authors">
-              Arghya Sinha, Aditya Banerjee, <strong>Trishit Mukherjee</strong>, Kunal N.
-              Chaudhury
-            </p>
-            <div class="tags">
-              <span class="tag">Nonexpansive denoisers</span>
-              <span class="tag">PnP-HQS</span>
-              <span class="tag">Deblurring &amp; superresolution</span>
-            </div>
-            <div class="link-row">
-              <a class="button primary" href="projects/nectr.html">Project page</a>
-              <a class="button arxiv" href="https://arxiv.org/abs/2607.23347" aria-label="Read on arXiv">
-                <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+          </article>
+          <article class="project">
+            <figure class="project-visual">
+              <a href="projects/nectr.html" aria-label="Explore NECTR">
+                <img src="assets/nectr/weights.png" alt="NECTR learned weigths at different noise levels" width="1100" height="330">
               </a>
-              <a class="button" href="https://github.com/arghyasinha/nectr">Code</a>
+              <figcaption>Learned weigths at different noise levels.</figcaption>
+            </figure>
+            <div>
+              <p class="project-number">03 / ICML 2026</p>
+              <p class="eyebrow">NECTR</p>
+              <h4>Trainable Nonexpansive Denoisers for Contractive Image Reconstruction</h4>
+              <p class="project-description">
+                Learned similarities meet controlled aggregation. A permutation-based denoiser
+                yields a provably contractive PnP-HQS reconstruction operator under the paper’s
+                assumptions.
+              </p>
+              <p class="authors">
+                Arghya Sinha, Aditya Banerjee, <strong>Trishit Mukherjee</strong>, Kunal N.
+                Chaudhury
+              </p>
+              <div class="tags">
+                <span class="tag">Nonexpansive denoisers</span>
+                <span class="tag">PnP-HQS</span>
+                <span class="tag">Deblurring &amp; superresolution</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="projects/nectr.html">Project page</a>
+                <a class="button arxiv" href="https://arxiv.org/abs/2607.23347" aria-label="Read on arXiv">
+                  <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+                </a>
+                <a class="button" href="https://github.com/arghyasinha/nectr">Code</a>
+              </div>
             </div>
-          </div>
-        </article>
-        <article class="project">
-          <figure class="project-visual">
-            <a href="projects/costa.html" aria-label="Explore CoSTA">
-              <img src="assets/costa/stability.png" alt="Published PSNR curves showing the effect of anchor quality on stabilization" width="1100" height="600" loading="lazy">
-            </a>
-            <figcaption>Effect of anchor quality on reconstruction stability.
-            </figcaption>
-          </figure>
-          <div>
-            <p class="project-number">04 / ECCV 2026</p>
-            <p class="eyebrow">CoSTA</p>
-            <h3>Stabilizing Deep Reconstruction Operators with Contractive Anchoring</h3>
-            <p class="project-description">
-              Prevent peak-and-collapse instability by adaptively combining a pretrained
-              reconstruction operator with a lightweight, learned contractive anchor.
-            </p>
-            <p class="authors">
-              Arghya Sinha, <strong>Trishit Mukherjee</strong>, Kunal N. Chaudhury
-            </p>
-            <div class="tags">
-              <span class="tag">Contractive anchoring</span>
-              <span class="tag">PnP &amp; RED</span>
-              <span class="tag">Pretrained denoisers</span>
-            </div>
-            <div class="link-row">
-              <a class="button primary" href="projects/costa.html">Project page</a>
-              <a class="button arxiv" href="https://arxiv.org/abs/2607.23341" aria-label="Read on arXiv">
-                <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+          </article>
+          <article class="project">
+            <figure class="project-visual">
+              <a href="projects/neural-shift-cuda.html" aria-label="Explore neural_shift_cuda">
+                <img data-themed src="assets/nsc/reduction.svg" alt="Illustration of a parallel tree reduction of weighted kernel contributions" width="1100" height="550" loading="lazy">
               </a>
-              <a class="button" href="https://github.com/trishitmg/costa">Code</a>
+              <figcaption>
+                CUDA acceleration for parallelized kernel aggregation.
+              </figcaption>
+            </figure>
+            <div>
+              <p class="project-number">04 / RESEARCH SOFTWARE</p>
+              <p class="eyebrow">C++ · CUDA · PyTorch</p>
+              <h4>neural_shift_cuda</h4>
+              <p class="project-description">
+                Parallelize symmetric and asymmetric kernel aggregation for NECTR, SSD and SAND using
+                fused shift gathering, batched weight prediction, and CUDA tree reductions.
+              </p>
+              <p class="authors"><strong>Trishit Mukherjee</strong> · Lead developer</p>
+              <div class="tags">
+                <span class="tag">Kernel denoisers</span>
+                <span class="tag">Parallel aggregation</span>
+                <span class="tag">Autograd</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="projects/neural-shift-cuda.html">Project page</a>
+                <a class="button" href="https://github.com/trishitmg/neural_shift_cuda">Code</a>
+                <a class="button" href="projects/neural-shift-cuda.html#benchmarks">Benchmarks</a>
+              </div>
             </div>
-          </div>
-        </article>
-        <article class="project">
-          <figure class="project-visual">
-            <a href="projects/neural-shift-cuda.html" aria-label="Explore neural_shift_cuda">
-              <img data-themed src="assets/nsc/reduction.svg" alt="Illustration of a parallel tree reduction of weighted kernel contributions" width="1100" height="550" loading="lazy">
-            </a>
-            <figcaption>
-              CUDA acceleration for parallelized kernel aggregation.
-            </figcaption>
-          </figure>
-          <div>
-            <p class="project-number">05 / RESEARCH SOFTWARE</p>
-            <p class="eyebrow">C++ · CUDA · PyTorch</p>
-            <h3>neural_shift_cuda</h3>
-            <p class="project-description">
-              Parallelize symmetric and asymmetric kernel aggregation for NECTR, SSD and SAND using
-              fused shift gathering, batched weight prediction, and CUDA tree reductions.
-            </p>
-            <p class="authors"><strong>Trishit Mukherjee</strong> · Lead developer</p>
-            <div class="tags">
-              <span class="tag">Kernel denoisers</span>
-              <span class="tag">Parallel aggregation</span>
-              <span class="tag">Autograd</span>
-            </div>
-            <div class="link-row">
-              <a class="button primary" href="projects/neural-shift-cuda.html">Project page</a>
-              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda">Code</a>
-              <a class="button" href="projects/neural-shift-cuda.html#benchmarks">Benchmarks</a>
-            </div>
-          </div>
-        </article>
-        <article class="project" id="red-ccd">
-          <figure class="project-visual" style="padding:12px">
-            <a href="projects/red-ccd.html" aria-label="Explore RED-CCD">
-              <img src="assets/red-ccd/perfusion_maps.png" alt="Ground truth, RED-CCD and oSVD reconstructed CBF, CBV and MTT perfusion maps" width="1225" height="1242" loading="lazy" style="height:auto;max-height:360px">
-            </a>
-            <figcaption>Reconstructed cerebral perfusion maps compared with ground truth.</figcaption>
-          </figure>
-          <div>
-            <p class="project-number">06 / RESEARCH</p>
-            <p class="eyebrow">RED-CCD · Perfusion MRI</p>
-            <h3>Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution</h3>
-            <p class="project-description">
-              A learned strongly convex spatiotemporal regularizer enables nonnegative tissue-response
-              reconstruction with guaranteed linear convergence. Separating the learned prior from the
-              arterial input function provides robustness to changes in the forward model without
-              retraining or parameter retuning.
-            </p>
-            <p class="authors">
-              Debarghya Nandi, <strong>Trishit Mukherjee</strong>, Kunal N. Chaudhury
-            </p>
-            <div class="tags">
-              <span class="tag">DSC-MRI</span>
-              <span class="tag">Denoiser-driven regularization</span>
-              <span class="tag">AIF generalization</span>
-            </div>
-            <div class="link-row">
-              <a class="button primary" href="projects/red-ccd.html">Project page</a>
-              <a class="button arxiv" href="https://arxiv.org/abs/2612.47095" aria-label="Read on arXiv">
-                <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+          </article>
+        </section>
+        <section class="research-group" id="contractive-networks" aria-labelledby="contractive-networks-title">
+          <h3 class="research-group-title" id="contractive-networks-title">Lightweight Contractive Networks for Stable Image Reconstruction</h3>
+          <article class="project">
+            <figure class="project-visual">
+              <a href="projects/costa.html" aria-label="Explore CoSTA">
+                <img src="assets/costa/stability.png" alt="Published PSNR curves showing the effect of anchor quality on stabilization" width="1100" height="600" loading="lazy">
               </a>
-              <a class="button" href="https://github.com/Debarghya1986/ISBI_2027_Perfusion">Code</a>
+              <figcaption>Effect of anchor quality on reconstruction stability.
+              </figcaption>
+            </figure>
+            <div>
+              <p class="project-number">05 / ECCV 2026</p>
+              <p class="eyebrow">CoSTA · ViSTA</p>
+              <h4>Stabilizing Deep Reconstruction Operators with Contractive Anchoring</h4>
+              <p class="project-description">
+                Prevent peak-and-collapse instability by adaptively combining a pretrained
+                reconstruction operator with a lightweight, learned contractive anchor.
+              </p>
+              <p class="authors">
+                Arghya Sinha, <strong>Trishit Mukherjee</strong>, Kunal N. Chaudhury
+              </p>
+              <p class="project-description">
+                The earlier <a href="https://arxiv.org/abs/2508.01441">ViSTA (2025)</a> work
+                conceptualized stable plug-and-play reconstruction through adaptive contractive averaging.
+              </p>
+              <div class="tags">
+                <span class="tag">Contractive anchoring</span>
+                <span class="tag">PnP &amp; RED</span>
+                <span class="tag">Pretrained denoisers</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="projects/costa.html">Project page</a>
+                <a class="button arxiv" href="https://arxiv.org/abs/2607.23341" aria-label="Read on arXiv">
+                  <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+                </a>
+                <a class="button" href="https://github.com/trishitmg/costa">Code</a>
+              </div>
             </div>
-          </div>
-        </article>
+          </article>
+          <article class="project" id="red-ccd">
+            <figure class="project-visual" style="padding:12px">
+              <a href="projects/red-ccd.html" aria-label="Explore RED-CCD">
+                <img src="assets/red-ccd/perfusion_maps.png" alt="Ground truth, RED-CCD and oSVD reconstructed CBF, CBV and MTT perfusion maps" width="1225" height="1242" loading="lazy" style="height:auto;max-height:360px">
+              </a>
+              <figcaption>Reconstructed cerebral perfusion maps compared with ground truth.</figcaption>
+            </figure>
+            <div>
+              <p class="project-number">06 / RESEARCH</p>
+              <p class="eyebrow">RED-CCD · Perfusion MRI</p>
+              <h4>Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution</h4>
+              <p class="project-description">
+                A learned strongly convex spatiotemporal regularizer enables nonnegative tissue-response
+                reconstruction with guaranteed linear convergence. Separating the learned prior from the
+                arterial input function provides robustness to changes in the forward model without
+                retraining or parameter retuning.
+              </p>
+              <p class="authors">
+                Debarghya Nandi, <strong>Trishit Mukherjee</strong>, Kunal N. Chaudhury
+              </p>
+              <div class="tags">
+                <span class="tag">DSC-MRI</span>
+                <span class="tag">Denoiser-driven regularization</span>
+                <span class="tag">AIF generalization</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="projects/red-ccd.html">Project page</a>
+                <a class="button arxiv" href="https://arxiv.org/abs/2612.47095" aria-label="Read on arXiv">
+                  <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
+                </a>
+                <a class="button" href="https://github.com/Debarghya1986/ISBI_2027_Perfusion">Code</a>
+              </div>
+            </div>
+          </article>
+        </section>
       </section>
       <section class="section about" id="about">
         <div class="wrap about-grid">
