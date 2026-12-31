@@ -16,35 +16,6 @@
     <meta property="og:type" content="website">
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../styles.css">
-    <style>
-      .nsc-section { border-top: 1px solid var(--line); }
-      .nsc-section .detail-grid > div { min-width: 0; }
-      .nsc-section .formula {
-        overflow-x: auto;
-        font-size: 1rem;
-        margin: 16px 0 20px;
-        padding: 12px 16px;
-      }
-      .nsc-normalizations {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
-        margin: 24px 0;
-        align-items: start;
-      }
-      .nsc-normalization {
-        min-width: 0;
-        padding: 20px;
-        border: 1px solid var(--line);
-        border-radius: 5px;
-      }
-      .nsc-normalization h3 { margin: 8px 0 14px; }
-      .nsc-normalization p { color: var(--muted); }
-      .nsc-note { color: var(--muted); margin-top: 18px; }
-      @media (max-width: 850px) {
-        .nsc-normalizations { grid-template-columns: 1fr; }
-      }
-    </style>
     <script src="../theme.js"></script>
     <script src="../site.js" defer></script>
     <script>
@@ -66,22 +37,31 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="header">
       <div class="wrap header-inner">
-        <a class="brand" href="../index.html">
-          <span class="monogram" aria-hidden="true">TM</span><span>Trishit Mukherjee</span>
+        <a class="brand" href="../index.html" aria-label="Trishit Mukherjee home">
+          <span class="monogram">TM</span>
+          <span>Trishit Mukherjee</span>
         </a>
         <nav class="nav" aria-label="Main navigation">
           <a href="../index.html#research">Research</a>
-          <a href="nectr.html">NECTR</a>
-          <a href="ssd.html">SSD</a>
+          <a href="../index.html#about">About</a>
           <a href="../assets/trishit-mukherjee-cv.pdf">CV</a>
-          <a href="../index.html#contact">Contact</a>
-          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Change colour theme">Theme</button>
+          <a class="contact-link" href="../index.html#contact">Contact</a>
+          <div class="preferences">
+            <button type="button" data-sound aria-pressed="true" aria-label="Sound effects">
+              <i class="fa fa-volume-high" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-theme-toggle aria-label="Switch color theme">
+              <i class="fa fa-sun" aria-hidden="true"></i>
+            </button>
+          </div>
         </nav>
       </div>
     </header>
     <main id="main" class="wrap">
       <p class="breadcrumbs">
-        <a href="../index.html#research">Selected research</a> / neural_shift_cuda
+        <a href="../index.html#research">Research</a> /
+        <a href="../research/affinities.html">Affinity-based kernel denoisers</a> /
+        neural_shift_cuda
       </p>
       <!-- EDIT: software project title, role, and links -->
       <section class="detail-hero">
@@ -89,23 +69,123 @@
         <h1>neural_<wbr>shift_<wbr>cuda</h1>
         <p class="authors"><strong>Trishit Mukherjee</strong> · Lead developer</p>
         <div class="link-row">
-          <a class="button primary" href="https://github.com/trishitmg/neural_shift_cuda">
-            Source code
+          <a class="button primary" href="https://github.com/trishitmg/neural_shift_cuda"><i class="fa fa-github" aria-hidden="true"></i> Source code
           </a>
-          <!-- <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#install">
-            Installation
+          <!-- <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#install"><i class="fa fa-github" aria-hidden="true"></i> Installation
           </a> -->
+          <a class="button" href="#parallel-reduction">Parallel reduction</a>
           <a class="button" href="#benchmarks">Benchmarks</a>
-          <a class="button" href="nectr.html">Related research: NECTR</a>
-          <a class="button" href="ssd.html">Related research: SSD</a>
-          <a class="button" href="sand.html">Related research: SAND</a>
         </div>
         <p class="detail-lead">
           Parallelize the kernel aggregation behind learned affinity denoisers, from gathering shifted
           pixels to reducing their weighted contributions.
         </p>
       </section>
-      <figure class="wide-figure">
+      <section class="section reduction-layout" id="aggregation" aria-label="Parallel kernel aggregation">
+        <div id="parallel-reduction">
+          <h2 class="eyebrow">Interactive example · Eight contributions</h2>
+          <!-- reduction:start -->
+          <div class="reduction" data-reduction>
+            <svg class="tree-graphic" viewBox="0 0 400 240" role="img" aria-label="Eight contributions reduced to four partial sums">
+              <g class="tree-layer reached">
+                <circle cx="46" cy="29" r="7"/>
+                <circle cx="90" cy="29" r="7"/>
+                <circle cx="134" cy="29" r="7"/>
+                <circle cx="178" cy="29" r="7"/>
+                <circle cx="222" cy="29" r="7"/>
+                <circle cx="266" cy="29" r="7"/>
+                <circle cx="310" cy="29" r="7"/>
+                <circle cx="354" cy="29" r="7"/>
+              </g>
+              <g class="tree-layer reached">
+                <path d="M46 29 L68 87"/>
+                <path d="M90 29 L68 87"/>
+                <path d="M134 29 L156 87"/>
+                <path d="M178 29 L156 87"/>
+                <path d="M222 29 L244 87"/>
+                <path d="M266 29 L244 87"/>
+                <path d="M310 29 L332 87"/>
+                <path d="M354 29 L332 87"/>
+                <circle cx="68" cy="87" r="7"/>
+                <circle cx="156" cy="87" r="7"/>
+                <circle cx="244" cy="87" r="7"/>
+                <circle cx="332" cy="87" r="7"/>
+              </g>
+              <g class="tree-layer">
+                <path d="M68 87 L112 145"/>
+                <path d="M156 87 L112 145"/>
+                <path d="M244 87 L288 145"/>
+                <path d="M332 87 L288 145"/>
+                <circle cx="112" cy="145" r="7"/>
+                <circle cx="288" cy="145" r="7"/>
+              </g>
+              <g class="tree-layer">
+                <path d="M112 145 L200 203"/>
+                <path d="M288 145 L200 203"/>
+                <circle cx="200" cy="203" r="12"/>
+              </g>
+            </svg>
+            <div class="rounds" role="group" aria-label="Parallel reduction stage">
+              <button type="button" class="button" aria-pressed="false">8 lanes</button>
+              <button type="button" class="button" aria-pressed="true">4 sums</button>
+              <button type="button" class="button" aria-pressed="false">2 sums</button>
+              <button type="button" class="button" aria-pressed="false">1 sum</button>
+            </div>
+            <p class="tree-note" aria-live="polite">Four pairs add simultaneously. Each pair combines two contributions into one partial sum, leaving four.</p>
+          </div>
+          <!-- reduction:end -->
+        </div>
+        <div class="reduction-copy">
+          <h2>Gather the shifts</h2>
+          <p>
+            For each output pixel, gather neighboring values and validity masks together.
+            Predict weights in batches, reusing the feature maps for attention models.
+          </p>
+          <h2>Distribute the work</h2>
+          <p>
+            SAND assigns independent weights to each direction. SSD and NECTR use inverse
+            pairs, so a lane can account for both directions. Each lane multiplies pixel
+            values by their weights and accumulates the terms it owns.
+          </p>
+          <h2>Reduce in parallel</h2>
+          <p>
+            Pairs of lanes add their partial sums simultaneously. The same tree can
+            accumulate weight masses alongside weighted pixel values. Eight contributions
+            still require seven additions, but the longest chain drops from seven to three.
+            For $J$ partial sums, the depth is $O(\log J)$ and the total work is $O(J)$.
+          </p>
+          <a class="open" href="#benchmarks">See all benchmarks <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </section>
+      <section class="section">
+        <h2>What does a lane accumulate?</h2>
+        <p class="detail-lead">For an image $\boldsymbol{x}$ and reference $\boldsymbol{z}$, let $\boldsymbol{\omega}(\boldsymbol{z})$ collect the weight maps $\boldsymbol{\omega}_\pi(\boldsymbol{z})$. The shift $P_\pi$ moves pixels and $P_\pi^{\mathsf{T}}$ reverses the shift. $\odot$ denotes pointwise multiplication. Each channel is processed independently.</p>
+        <article id="asymmetric" class="aggregation">
+          <h3>Directed shifts · SAND</h3>
+          <p>Each shift in the full family $\mathcal{G}$ has an independent map. At radius five, the predictor supplies 121 maps, including the identity.</p>
+          <div class="formula">
+            \[\mathcal{B}_{\mathrm{dir}}(\boldsymbol{x};\boldsymbol{\omega}(\boldsymbol{z}))=\sum_{\pi\in\mathcal{G}}\boldsymbol{\omega}_\pi(\boldsymbol{z})\odot P_\pi\boldsymbol{x}.\]
+          </div>
+          <p>The same tree can sum row and column masses before the weighted image pass. <a href="sand.html#aggregation">SAND construction →</a></p>
+        </article>
+        <article id="symmetric" class="aggregation">
+          <h3>Inverse pairs · SSD and NECTR</h3>
+          <p>Choose one representative per nonidentity inverse pair in $\mathcal{I}_+$. A lane can use the same predicted map for both directions. The identity contributes once, so only 61 maps are needed at radius five.</p>
+          <div class="formula">
+            \[\mathcal{B}(\boldsymbol{x};\boldsymbol{\omega}(\boldsymbol{z}))=\boldsymbol{\omega}_{\pi_{\mathrm{id}}}(\boldsymbol{z})\odot\boldsymbol{x}+\sum_{\pi\in\mathcal{I}_+}\left[\boldsymbol{\omega}_\pi(\boldsymbol{z})\odot P_\pi\boldsymbol{x}+P_\pi^{\mathsf{T}}(\boldsymbol{\omega}_\pi(\boldsymbol{z})\odot\boldsymbol{x})\right].\]
+          </div>
+          <p>For the model-specific weights, see <a href="ssd.html#normalization">DSG-SSD and Metro-SSD</a> or <a href="nectr.html">NECTR</a>.</p>
+        </article>
+      </section>
+      <!-- EDIT: reported benchmark data. Update the table, SVG chart, and captions together. -->
+      <section class="section" id="benchmarks" style="border-top:1px solid var(--line)">
+        <div class="section-heading">
+          <h2>Reported benchmarks</h2>
+          <p>
+            Sum of median forward and backward times, excluding the optimizer step. Lower time is better.
+          </p>
+        </div>
+        <figure class="wide-figure">
         <button
           class="figure-link"
           data-enlarge="neural_shift_cuda · reported training-step speedups"
@@ -117,230 +197,7 @@
           Full forward-and-backward speedups for six kernel denoisers. Batch size 8, image size
           64 $\times$ 64, radius 5, fp32. Detailed timings and memory measurements appear below.
         </figcaption>
-      </figure>
-      <section class="section nsc-section" id="aggregation">
-        <div class="detail-grid">
-          <div>
-            <p class="eyebrow" style="margin-bottom:18px">The connection</p>
-            <h2>One computational core. Two aggregation families.</h2>
-          </div>
-          <div>
-            <p>
-              Kernel denoisers separate neural affinity prediction from image aggregation at a
-              given reference and noise level. Once the predicted maps are fixed, applying the
-              kernel is a linear operation on the input image. Serial shift loops repeatedly
-              gather pixels and update weighted sums. neural_shift_cuda batches shift-dependent
-              work and reduces those sums in parallel using CUDA kernels with PyTorch autograd.
-            </p>
-            <p>
-              Throughout, $\boldsymbol{x}$ is the image to be filtered, $\boldsymbol{z}$ is the reference image,
-              $\sigma$ is the noise level, and $\boldsymbol{e}$ is the all-ones image. The predictor
-              $\mathcal{N}_\theta$ produces positive raw weight maps $\boldsymbol{k}_\pi(\boldsymbol{z}); \boldsymbol{\omega}_\pi(\boldsymbol{z})$ denotes a normalized weight map and $b=(\boldsymbol{b}_\pi)_\pi$
-              is a generic collection of maps. Dependence on the fixed noise level is suppressed in the notation below.
-            </p>
-            <p>
-              $P_\pi$ is the cyclic permutation matrix for shift $\pi$, with
-              $P_\pi^{\mathsf{T}}=P_{\pi^{-1}}$.
-              $\mathcal{B}_{\mathrm{dir}}$ and $\mathcal{B}$ denote directed and inverse-pair aggregation,
-              respectively. $\mathbf{K}(\boldsymbol{x};\boldsymbol{z})$ denotes the raw kernel applied to
-              $\boldsymbol{x}$, and $\mathbf{W}(\boldsymbol{x};\boldsymbol{z})$ denotes the normalized denoiser.
-              For fixed $\boldsymbol{z}$ these are matrix-vector products. The raw row and column masses are
-              $\boldsymbol{r}$ and $\boldsymbol{c}$ for asymmetric kernels; $\boldsymbol{\delta}$ is their common degree
-              for symmetric kernels. The operators $\odot$, $\oslash$, maximum, and vector powers act pointwise.
-              The infinity norm $\|\cdot\|_\infty$ is the maximum absolute entry. All formulae apply channelwise.
-            </p>
-            <div class="link-row">
-              <a class="button" href="#asymmetric">Asymmetric aggregation · SAND</a>
-              <a class="button" href="#symmetric">Symmetric aggregation · SSD and NECTR</a>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="section nsc-section" id="asymmetric">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow" style="margin-bottom:16px">01 · Asymmetric aggregation</p>
-            <h2>Predict both directions independently.</h2>
-          </div>
-          <p><a href="sand.html">SAND</a> uses the full shift family and independent ordered-pair affinities.</p>
-        </div>
-        <p class="nsc-note">
-          Following the SAND notation, $\mathcal{G}=\{-R,\ldots,R\}^2$ and
-          $(P_\pi\boldsymbol{x})_i=(\boldsymbol{x})_{i-\pi}$. The attention predictor $\mathcal{N}_\theta(\boldsymbol{z};\sigma)$
-          produces positive maps $\boldsymbol{k}_\pi(\boldsymbol{z})$ for every $\pi\in\mathcal{G}$.
-          At $R=5$, this gives the full set of 121 shifts, including the identity.
-        </p>
-        <div class="nsc-normalizations">
-          <article class="nsc-normalization">
-            <h3>Directed aggregation</h3>
-            <p>For any collection of maps $b=(\boldsymbol{b}_\pi)_{\pi\in\mathcal{G}}$, define the directed counterpart of the paired aggregation:</p>
-            <div class="formula" aria-label="Full-shift directed aggregation">
-              \[\mathcal{B}_{\mathrm{dir}}(\boldsymbol{x};b)=\sum_{\pi\in\mathcal{G}}\boldsymbol{b}_\pi\odot P_\pi\boldsymbol{x}.\]
-            </div>
-            <p>Its transpose uses the same maps but reverses the shifts:</p>
-            <div class="formula" aria-label="Adjoint directed aggregation">
-              \[\mathcal{B}_{\mathrm{dir}}^{\ast}(\boldsymbol{x};b)=\sum_{\pi\in\mathcal{G}}P_\pi^{\mathsf{T}}(\boldsymbol{b}_\pi\odot\boldsymbol{x}).\]
-            </div>
-            <p>For fixed real maps, these are adjoint linear operators, also for complex inputs. The raw kernel and its transpose are</p>
-            <div class="formula" aria-label="Raw asymmetric kernel and its transpose">
-              \[\mathbf{K}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}_{\mathrm{dir}}(\boldsymbol{x};k(\boldsymbol{z})).\]
-              \[\mathbf{K}^{\mathsf{T}}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}_{\mathrm{dir}}^{\ast}(\boldsymbol{x};k(\boldsymbol{z})).\]
-            </div>
-          </article>
-          <article class="nsc-normalization">
-            <h3>Two passes for double substochasticity</h3>
-            <p><strong>Pass 1.</strong> Reduce the raw row and column masses independently:</p>
-            <div class="formula" aria-label="SAND raw row and column masses">
-              \[\boldsymbol{r}=\mathbf{K}(\boldsymbol{e};\boldsymbol{z})=\sum_{\pi\in\mathcal{G}}\boldsymbol{k}_\pi(\boldsymbol{z}).\]
-              \[\boldsymbol{c}=\mathbf{K}^{\mathsf{T}}(\boldsymbol{e};\boldsymbol{z})=\sum_{\pi\in\mathcal{G}}P_\pi^{\mathsf{T}}\boldsymbol{k}_\pi(\boldsymbol{z}).\]
-            </div>
-            <p><strong>Pass 2.</strong> Normalize each ordered affinity using its endpoint masses and reduce the weighted image:</p>
-            <div class="formula" aria-label="SAND normalization and aggregation">
-              \[\boldsymbol{\omega}_\pi(\boldsymbol{z})=\boldsymbol{k}_\pi(\boldsymbol{z})\oslash\max(\boldsymbol{r},P_\pi\boldsymbol{c}).\]
-              \[\mathbf{W}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}_{\mathrm{dir}}(\boldsymbol{x};\omega(\boldsymbol{z})).\]
-            </div>
-            <p>The same normalized maps give $\mathbf{W}^{\mathsf{T}}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}_{\mathrm{dir}}^{\ast}(\boldsymbol{x};\omega(\boldsymbol{z}))$. Both $\mathbf{W}(\boldsymbol{e};\boldsymbol{z})\leq\boldsymbol{e}$ and $\mathbf{W}^{\mathsf{T}}(\boldsymbol{e};\boldsymbol{z})\leq\boldsymbol{e}$ hold. SAND retains these mass deficits and uses this normalization during training and reconstruction.</p>
-          </article>
-        </div>
-        <p class="nsc-note">After prediction, the two passes require $O(|\mathcal{G}|n)$ work for $n$ pixels per channel. </p>
-        <div class="link-row"><a class="button" href="sand.html#aggregation">Explore SAND's normalization and stability</a></div>
-      </section>
-      <section class="section nsc-section" id="symmetric">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow" style="margin-bottom:16px">02 · Symmetric aggregation</p>
-            <h2>Reuse each affinity for its inverse shift.</h2>
-          </div>
-          <p><a href="ssd.html">DSG-SSD and Metro-SSD</a> and <a href="nectr.html">NECTR</a> use inverse-consistent kernels with different normalization choices.</p>
-        </div>
-        <div class="detail-grid">
-          <div>
-            <h3>Paired aggregation</h3>
-            <p class="nsc-note">One prediction supplies both orientations of each nonidentity interaction.</p>
-          </div>
-          <div>
-            <p>Use the SSD notation: $\mathcal{G}_{\mathrm{full}}$ is the full shift family and $\mathcal{I}_+$ selects one representative from each nonidentity inverse pair. Let $\mathcal{I}_-=\{\pi^{-1}:\pi\in\mathcal{I}_+\}$ and $\mathcal{G}_+=\{\pi_{\mathrm{id}}\}\cup\mathcal{I}_+$.</p>
-            <div class="formula" aria-label="Inverse pair partition and number of maps">
-              \[\mathcal{G}_{\mathrm{full}}=\{\pi_{\mathrm{id}}\}\mathbin{\dot\cup}\mathcal{I}_+\mathbin{\dot\cup}\mathcal{I}_-,\qquad J=|\mathcal{G}_+|=2R^2+2R+1.\]
-            </div>
-            <p>For image height $H$ and width $L$ with $2R&lt;\min\{H,L\}$, the identity is the only self-inverse shift. At $R=5$ the predictor needs 61 maps. For any maps $b=(\boldsymbol{b}_\pi)_{\pi\in\mathcal{G}_+}$, the paired aggregation from the SSD paper is</p>
-            <div class="formula" aria-label="Symmetric inverse-pair aggregation">
-              \[\mathcal{B}(\boldsymbol{x};b)=\boldsymbol{b}_{\pi_{\mathrm{id}}}\odot\boldsymbol{x}+\sum_{\pi\in\mathcal{I}_+}\left[\boldsymbol{b}_\pi\odot P_\pi\boldsymbol{x}+P_\pi^{\mathsf{T}}(\boldsymbol{b}_\pi\odot\boldsymbol{x})\right].\]
-            </div>
-            <p>The forward term uses the predicted map and the inverse term uses its shifted copy. This yields a symmetric raw kernel. The identity contributes once.</p>
-            <div class="formula" aria-label="Raw symmetric kernel and degree image">
-              \[\mathbf{K}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}(\boldsymbol{x};k(\boldsymbol{z})),\qquad \boldsymbol{\delta}=\mathbf{K}(\boldsymbol{e};\boldsymbol{z}).\]
-            </div>
-          </div>
-        </div>
-        <h3 style="margin-top:32px">SSD: normalize the paired weights</h3>
-        <p class="nsc-note">The first pass computes $\boldsymbol{\delta}$. The two SSD variants rescale each interaction before the second pass, using the same normalization in training and reconstruction.</p>
-        <div class="nsc-normalizations">
-          <article class="nsc-normalization">
-            <p class="eyebrow">DSG-SSD</p>
-            <h3>Sreehari normalization</h3>
-            <p>Normalize both endpoints by the inverse square root of the degree:</p>
-            <div class="formula" aria-label="DSG weight normalization">
-              \[\boldsymbol{\omega}_{\pi}(\boldsymbol{z})=\boldsymbol{\delta}^{-1/2}\odot\boldsymbol{k}_\pi(\boldsymbol{z})\odot P_\pi(\boldsymbol{\delta}^{-1/2}).\]
-            </div>
-            <p>Apply paired aggregation to the scaled maps:</p>
-            <div class="formula" aria-label="DSG-SSD scaled kernel">
-              \[\mathbf{K}_{\mathrm{S}}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}(\boldsymbol{x};\omega(\boldsymbol{z})).\]
-            </div>
-            <p>Use the global factor $\alpha=\|\mathbf{K}_{\mathrm{S}}(\boldsymbol{e};\boldsymbol{z})\|_\infty^{-1}$ to bound the row sums, then add the diagonal correction:</p>
-            <div class="formula" aria-label="DSG-SSD denoiser">
-              \[\mathbf{W}_{\mathrm{S}}(\boldsymbol{x};\boldsymbol{z})=\alpha\mathbf{K}_{\mathrm{S}}(\boldsymbol{x};\boldsymbol{z})+\bigl(\boldsymbol{e}-\alpha\mathbf{K}_{\mathrm{S}}(\boldsymbol{e};\boldsymbol{z})\bigr)\odot\boldsymbol{x}.\]
-            </div>
-          </article>
-          <article class="nsc-normalization">
-            <p class="eyebrow">Metro-SSD</p>
-            <h3>Metropolis normalization</h3>
-            <p>Divide by the larger of the two endpoint degrees:</p>
-            <div class="formula" aria-label="Metropolis weight normalization">
-              \[\boldsymbol{\omega}_{\pi}(\boldsymbol{z})=\boldsymbol{k}_\pi(\boldsymbol{z})\oslash\max(\boldsymbol{\delta},P_\pi\boldsymbol{\delta}).\]
-            </div>
-            <p>Apply paired aggregation to the scaled maps:</p>
-            <div class="formula" aria-label="Metro-SSD scaled kernel">
-              \[\mathbf{K}_{\mathrm{M}}(\boldsymbol{x};\boldsymbol{z})=\mathcal{B}(\boldsymbol{x};\omega(\boldsymbol{z})).\]
-            </div>
-            <p>The scaled degrees are already at most one, so no global factor is needed. Add the remaining mass to the diagonal:</p>
-            <div class="formula" aria-label="Metro-SSD denoiser">
-              \[\mathbf{W}_{\mathrm{M}}(\boldsymbol{x};\boldsymbol{z})=\mathbf{K}_{\mathrm{M}}(\boldsymbol{x};\boldsymbol{z})+\bigl(\boldsymbol{e}-\mathbf{K}_{\mathrm{M}}(\boldsymbol{e};\boldsymbol{z})\bigr)\odot\boldsymbol{x}.\]
-            </div>
-          </article>
-        </div>
-        <p class="nsc-note">For each variant, the second pass accumulates the scaled degree $\mathbf{K}_{\mathrm{S}}(\boldsymbol{e};\boldsymbol{z})$ or $\mathbf{K}_{\mathrm{M}}(\boldsymbol{e};\boldsymbol{z})$ together with the corresponding filtered image using the same paired aggregation. The diagonal correction restores unit row sums while preserving symmetry.</p>
-        <h3 style="margin-top:32px">NECTR: training and reconstruction use different normalizations</h3>
-        <div class="nsc-normalizations">
-          <article class="nsc-normalization">
-            <p class="eyebrow">Training · row normalization</p>
-            <p>Use the same raw symmetric kernel and degree as above. Reduce the numerator and degree together, then divide pointwise:</p>
-            <div class="formula" aria-label="NECTR row-normalized operator">
-              \[\mathbf{W}_{\mathrm{row}}(\boldsymbol{x};\boldsymbol{z})=\mathbf{K}(\boldsymbol{x};\boldsymbol{z})\oslash\boldsymbol{\delta}.\]
-            </div>
-            <p>The raw kernel is symmetric, but its row-normalized operator is generally not symmetric. The numerator and degree can be accumulated in a single paired traversal.</p>
-          </article>
-          <article class="nsc-normalization">
-            <p class="eyebrow">Reconstruction · Sreehari normalization</p>
-            <p>At inference, use Sreehari normalization to obtain the symmetric stochastic denoiser:</p>
-            <div class="formula" aria-label="NECTR symmetric normalized kernel">
-              \[\mathbf{K}_{\mathrm{S}}(\boldsymbol{x};\boldsymbol{z})=\boldsymbol{\delta}^{-1/2}\odot\mathbf{K}(\boldsymbol{\delta}^{-1/2}\odot\boldsymbol{x};\boldsymbol{z}).\]
-            </div>
-            <p>With $\alpha=\|\mathbf{K}_{\mathrm{S}}(\boldsymbol{e};\boldsymbol{z})\|_\infty^{-1}$, the denoiser is</p>
-            <div class="formula" aria-label="NECTR symmetric stochastic denoiser">
-              \[\mathbf{W}_{\mathrm{S}}(\boldsymbol{x};\boldsymbol{z})=\alpha\mathbf{K}_{\mathrm{S}}(\boldsymbol{x};\boldsymbol{z})+\bigl(\boldsymbol{e}-\alpha\mathbf{K}_{\mathrm{S}}(\boldsymbol{e};\boldsymbol{z})\bigr)\odot\boldsymbol{x}.\]
-            </div>
-            <p>This is the same Sreehari normalization used by DSG-SSD, expressed in terms of NECTR's raw kernel. DSG-SSD also trains through this normalization.</p>
-          </article>
-        </div>
-        <div class="link-row">
-          <a class="button" href="ssd.html">Explore SSD</a>
-          <a class="button" href="nectr.html">Explore NECTR</a>
-        </div>
-        <ul class="keypoints">
-          <li>
-            <h3>Fused gathering</h3>
-            <p>Collect shifted inputs and validity masks together, including paired center/neighbor inputs for weight prediction.</p>
-          </li>
-          <li>
-            <h3>Batched weight prediction</h3>
-            <p>Process stacked shifts with the applicable neural predictor, sharing feature extraction for the attention models.</p>
-          </li>
-          <li>
-            <h3>Parallel tree reduction</h3>
-            <p>Sum independent shifted contributions and mass terms across CUDA lanes, with a synchronized reduction for each pass.</p>
-          </li>
-        </ul>
-      </section>
-      <section class="section" id="parallel-reduction" style="border-top:1px solid var(--line)">
-        <div class="section-heading">
-          <h2>Parallelize the sum.</h2>
-          <p>
-            The reduction dependency depth becomes logarithmic in the number of shifts, while
-            total aggregation work still scales with the contributions.
-          </p>
-        </div>
-        <figure class="wide-figure">
-          <button
-            class="figure-link"
-            data-enlarge="neural_shift_cuda · parallel reduction diagram"
-            aria-label="Enlarge parallel reduction diagram"
-          >
-            <img data-themed src="../assets/nsc/reduction.svg" alt="Eight illustrative contribution pairs reduce in parallel to an accumulated weighted image and mass" width="1100" height="550" loading="lazy">
-          </button>
-          <figcaption>
-            Conceptual tree with eight contributions. Each participating lane forms one or more weighted pixel and degree contributions, which are summed through a parallel tree reduction. Using NECTR's row normalization as an example, the reduction yields $\mathbf{K}\boldsymbol{x}$ and $\boldsymbol{\delta}$, followed by pointwise division. The same reduction strategy supports the aggregation and normalization schemes of SSD and SAND described above.
-          </figcaption>
         </figure>
-      </section>
-      <!-- EDIT: reported benchmark data. Update the table, SVG chart, and captions together. -->
-      <section class="section" id="benchmarks" style="border-top:1px solid var(--line)">
-        <div class="section-heading">
-          <h2>Reported benchmarks</h2>
-          <p>
-            Sum of median forward and backward times, excluding the optimizer step. Lower time is better.
-          </p>
-        </div>
         <div
           class="table-scroll"
           role="region"
@@ -439,11 +296,9 @@
               average.
             </p>
             <div class="link-row">
-              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#use">
-                Integration examples
+              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#use"><i class="fa fa-github" aria-hidden="true"></i> Integration examples
               </a>
-              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#test">
-                Tests &amp; reproduction
+              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#test"><i class="fa fa-github" aria-hidden="true"></i> Tests &amp; reproduction
               </a>
             </div>
           </div>
@@ -459,7 +314,7 @@
     <footer class="footer">
       <div class="wrap footer-inner">
         <span>© 2026 Trishit Mukherjee</span>
-        <span>Benchmark values from the project README.</span>
+        <a href="#main">Back to top ↑</a>
       </div>
     </footer>
     <dialog class="lightbox" aria-label="Enlarged project figure">

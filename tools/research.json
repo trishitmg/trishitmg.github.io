@@ -1,0 +1,101 @@
+[
+  {
+    "id": "affinities",
+    "short": "Affinity-based kernel denoisers",
+    "title": "Trainable Affinity-based Kernel Denoisers for Convergent Image Reconstruction",
+    "intro": "How should a pixel weigh its neighbors? We learn those weights from a reference image and study when repeated denoising and data fitting converge. The same weighted sums also motivate our work on parallel GPU computation.",
+    "works": [
+      {
+        "key": "SSD",
+        "slug": "ssd",
+        "tag": "Preprint · 2026",
+        "title": "Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction",
+        "authors": "<strong>Trishit Mukherjee*</strong> · Arghya Sinha* · Kunal N. Chaudhury · * Equal contribution",
+        "summary": "DSG-SSD and Metro-SSD learn symmetric stochastic denoisers. After a warm-up, fixing the reference gives linear convergence under the paper’s forward-model condition.",
+        "art": "assets/ssd/psnr_vs_guarantees.png",
+        "alt": "Reconstruction PSNR by level of convergence guarantee for motion deblurring, Gaussian deblurring, superresolution and MRI",
+        "links": {
+          "arXiv": "https://arxiv.org/abs/2612.45010",
+          "Code": "https://github.com/trishitmg/SSD"
+        }
+      },
+      {
+        "key": "SAND",
+        "slug": "sand",
+        "tag": "In progress",
+        "title": "Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction",
+        "authors": "<strong>Trishit Mukherjee*</strong> · Debraj Banerjee* · Kunal N. Chaudhury",
+        "summary": "Can two pixels give each other different weights? SAND learns directed affinities and uses spectral analysis to establish when reconstruction with a fixed reference converges linearly.",
+        "art": "",
+        "alt": "",
+        "links": {}
+      },
+      {
+        "key": "NECTR",
+        "slug": "nectr",
+        "tag": "ICML 2026",
+        "title": "Trainable Nonexpansive Denoisers for Contractive Image Reconstruction",
+        "authors": "Arghya Sinha · Aditya Banerjee · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury",
+        "summary": "NECTR learns which pixels to combine. Its nonexpansive denoiser makes the plug-and-play HQS reconstruction operator contractive under the paper’s assumptions.",
+        "art": "assets/nectr/weights.png",
+        "alt": "NECTR learned weights at different noise levels",
+        "links": {
+          "ICML publication": "https://openreview.net/forum?id=Z6j8S5LWmL",
+          "arXiv": "https://arxiv.org/abs/2607.23347",
+          "Code": "https://github.com/arghyasinha/nectr"
+        }
+      },
+      {
+        "key": "neural_shift_cuda",
+        "slug": "neural-shift-cuda",
+        "tag": "Software",
+        "title": "neural_shift_cuda",
+        "authors": "<strong>Trishit Mukherjee</strong> · Lead developer",
+        "summary": "CUDA lanes gather and combine shifted pixel values in parallel. A tree reduction replaces the serial sum for SAND, SSD and NECTR, with PyTorch autograd support.",
+        "art": "assets/nsc/reduction.svg",
+        "alt": "Illustration of a parallel tree reduction of weighted kernel contributions",
+        "links": {
+          "Code": "https://github.com/trishitmg/neural_shift_cuda"
+        }
+      }
+    ]
+  },
+  {
+    "id": "contractive",
+    "short": "Lightweight contractive networks",
+    "title": "Lightweight Contractive Networks for Stable Image Reconstruction",
+    "intro": "A reconstruction can improve for hundreds of iterations and then deteriorate. We study how a small contractive network can stabilize a pretrained operator, and how a learned regularizer can recover tissue responses in perfusion MRI.",
+    "works": [
+      {
+        "key": "CoSTA · ViSTA",
+        "slug": "costa",
+        "tag": "ECCV 2026",
+        "title": "Stabilizing Deep Reconstruction Operators with Contractive Anchoring",
+        "authors": "Arghya Sinha · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury",
+        "summary": "ViSTA introduced adaptive contractive averaging. CoSTA learns a lightweight anchor and blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.",
+        "art": "assets/costa/stability.png",
+        "alt": "Published PSNR curves showing the effect of anchor quality on stabilization",
+        "links": {
+          "ECCV publication": "https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13",
+          "CoSTA arXiv": "https://arxiv.org/abs/2607.23341",
+          "ViSTA arXiv": "https://arxiv.org/abs/2508.01441",
+          "Code": "https://github.com/trishitmg/costa"
+        }
+      },
+      {
+        "key": "RED-CCD",
+        "slug": "red-ccd",
+        "tag": "Preprint · 2026",
+        "title": "Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution",
+        "authors": "Debarghya Nandi · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury",
+        "summary": "A strongly convex spatiotemporal regularizer recovers nonnegative tissue responses in perfusion MRI. The learned prior handles changes in the arterial input function without retraining or retuning.",
+        "art": "assets/red-ccd/perfusion_maps.png",
+        "alt": "Ground truth, RED-CCD and oSVD reconstructed CBF, CBV and MTT perfusion maps",
+        "links": {
+          "arXiv": "https://arxiv.org/abs/2612.47095",
+          "Code": "https://github.com/Debarghya1986/ISBI_2027_Perfusion"
+        }
+      }
+    ]
+  }
+]

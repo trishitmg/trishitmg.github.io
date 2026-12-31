@@ -37,21 +37,32 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="header">
       <div class="wrap header-inner">
-        <a class="brand" href="../index.html">
-          <span class="monogram" aria-hidden="true">TM</span><span>Trishit Mukherjee</span>
+        <a class="brand" href="../index.html" aria-label="Trishit Mukherjee home">
+          <span class="monogram">TM</span>
+          <span>Trishit Mukherjee</span>
         </a>
         <nav class="nav" aria-label="Main navigation">
           <a href="../index.html#research">Research</a>
-          <a href="ssd.html">SSD</a>
-          <a href="sand.html">SAND</a>
+          <a href="../index.html#about">About</a>
           <a href="../assets/trishit-mukherjee-cv.pdf">CV</a>
-          <a href="../index.html#contact">Contact</a>
-          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Change colour theme">Theme</button>
+          <a class="contact-link" href="../index.html#contact">Contact</a>
+          <div class="preferences">
+            <button type="button" data-sound aria-pressed="true" aria-label="Sound effects">
+              <i class="fa fa-volume-high" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-theme-toggle aria-label="Switch color theme">
+              <i class="fa fa-sun" aria-hidden="true"></i>
+            </button>
+          </div>
         </nav>
       </div>
     </header>
     <main id="main" class="wrap">
-      <p class="breadcrumbs"><a href="../index.html#research">Selected research</a> / NECTR</p>
+      <p class="breadcrumbs">
+        <a href="../index.html#research">Research</a> /
+        <a href="../research/affinities.html">Affinity-based kernel denoisers</a> /
+        NECTR
+      </p>
       <!-- EDIT: project title, authors, and publication links -->
       <section class="detail-hero">
         <p class="eyebrow">NECTR · ICML 2026</p>
@@ -65,7 +76,7 @@
           <a class="button arxiv" href="https://arxiv.org/abs/2607.23347" aria-label="Read on arXiv">
             <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
           </a>
-          <a class="button" href="https://github.com/arghyasinha/nectr">Code &amp; notebook</a>
+          <a class="button" href="https://github.com/arghyasinha/nectr"><i class="fa fa-github" aria-hidden="true"></i> Code &amp; notebook</a>
           <a class="button" href="#citation">BibTeX</a>
         </div>
         <p class="detail-lead">
@@ -302,8 +313,7 @@
             </p>
             <div class="link-row">
               <a class="button primary" href="neural-shift-cuda.html#symmetric">CUDA aggregation acceleration project</a>
-              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda">
-                Source code
+              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda"><i class="fa fa-github" aria-hidden="true"></i> Source code
               </a>
             </div>
           </div>
@@ -332,7 +342,7 @@
     <footer class="footer">
       <div class="wrap footer-inner">
         <span>© 2026 Trishit Mukherjee</span>
-        <span>Figures from the paper; CUDA timings from the linked repository.</span>
+        <a href="#main">Back to top ↑</a>
       </div>
     </footer>
     <dialog class="lightbox" aria-label="Enlarged research figure">

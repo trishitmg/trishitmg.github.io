@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Affinity-based kernel denoisers · Trishit Mukherjee</title>
+    <meta name="description" content="How should a pixel weigh its neighbors? We learn those weights from a reference image and study when repeated denoising and data fitting converge. The same weighted sums also motivate our work on parallel GPU computation.">
+    <meta property="og:title" content="Affinity-based kernel denoisers · Trishit Mukherjee">
+    <meta property="og:description" content="How should a pixel weigh its neighbors? We learn those weights from a reference image and study when repeated denoising and data fitting converge. The same weighted sums also motivate our work on parallel GPU computation.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../theme.js"></script>
+    <script src="../site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../index.html" aria-label="Trishit Mukherjee home">
+          <span class="monogram">TM</span>
+          <span>Trishit Mukherjee</span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="../index.html#research">Research</a>
+          <a href="../index.html#about">About</a>
+          <a href="../assets/trishit-mukherjee-cv.pdf">CV</a>
+          <a class="contact-link" href="../index.html#contact">Contact</a>
+          <div class="preferences">
+            <button type="button" data-sound aria-pressed="true" aria-label="Sound effects">
+              <i class="fa fa-volume-high" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-theme-toggle aria-label="Switch color theme">
+              <i class="fa fa-sun" aria-hidden="true"></i>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <p class="breadcrumbs">
+        <a href="../index.html#research">All research</a> / Area 01
+      </p>
+      <section class="detail-hero">
+        <h1>Trainable Affinity-based Kernel Denoisers for Convergent Image Reconstruction</h1>
+        <p class="detail-lead">How should a pixel weigh its neighbors? We learn those weights from a reference image and study when repeated denoising and data fitting converge. The same weighted sums also motivate our work on parallel GPU computation.</p>
+      </section>
+      <article class="entry" id="ssd">
+        <a class="visual ssd" href="../projects/ssd.html" aria-label="Open SSD">
+          <img src="../assets/ssd/psnr_vs_guarantees.png" alt="Reconstruction PSNR by level of convergence guarantee for motion deblurring, Gaussian deblurring, superresolution and MRI">
+        </a>
+        <div>
+          <p class="eyebrow">SSD · Preprint · 2026</p>
+          <h2><a href="../projects/ssd.html">Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction</a></h2>
+          <p class="authors"><strong>Trishit Mukherjee*</strong> · Arghya Sinha* · Kunal N. Chaudhury</p>
+          <p>DSG-SSD and Metro-SSD learn symmetric stochastic denoisers. After a warm-up, fixing the reference gives linear convergence under the paper’s forward-model condition.</p>
+          <div class="link-row">
+            <a class="open" href="../projects/ssd.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="button arxiv" href="https://arxiv.org/abs/2612.45010"><img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a>
+            <a class="button" href="https://github.com/trishitmg/SSD"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="sand">
+        <a class="visual sand" href="../projects/sand.html" aria-label="Open SAND">
+          <span class="sand-type">Directed affinities.<br>Stable iterations.</span>
+        </a>
+        <div>
+          <p class="eyebrow">SAND · In progress</p>
+          <h2><a href="../projects/sand.html">Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction</a></h2>
+          <p class="authors"><strong>Trishit Mukherjee*</strong> · Debraj Banerjee* · Kunal N. Chaudhury</p>
+          <p>Can two pixels give each other different weights? SAND learns directed affinities and uses spectral analysis to establish when reconstruction with a fixed reference converges linearly.</p>
+          <div class="link-row">
+            <a class="open" href="../projects/sand.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="nectr">
+        <a class="visual nectr" href="../projects/nectr.html" aria-label="Open NECTR">
+          <img src="../assets/nectr/weights.png" alt="NECTR learned weights at different noise levels">
+        </a>
+        <div>
+          <p class="eyebrow">NECTR · ICML 2026</p>
+          <h2><a href="../projects/nectr.html">Trainable Nonexpansive Denoisers for Contractive Image Reconstruction</a></h2>
+          <p class="authors">Arghya Sinha · Aditya Banerjee · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury</p>
+          <p>NECTR learns which pixels to combine. Its nonexpansive denoiser makes the plug-and-play HQS reconstruction operator contractive under the paper’s assumptions.</p>
+          <div class="link-row">
+            <a class="open" href="../projects/nectr.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="button primary" href="https://openreview.net/forum?id=Z6j8S5LWmL">ICML publication</a>
+            <a class="button arxiv" href="https://arxiv.org/abs/2607.23347"><img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a>
+            <a class="button" href="https://github.com/arghyasinha/nectr"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="neural-shift-cuda">
+        <a class="visual neural-shift-cuda" href="../projects/neural-shift-cuda.html" aria-label="Open neural_shift_cuda">
+          <svg class="tree-graphic" viewBox="0 0 400 240" role="img" aria-label="Eight contributions reduced to four partial sums">
+        <g class="tree-layer reached">
+          <circle cx="46" cy="29" r="7"/>
+          <circle cx="90" cy="29" r="7"/>
+          <circle cx="134" cy="29" r="7"/>
+          <circle cx="178" cy="29" r="7"/>
+          <circle cx="222" cy="29" r="7"/>
+          <circle cx="266" cy="29" r="7"/>
+          <circle cx="310" cy="29" r="7"/>
+          <circle cx="354" cy="29" r="7"/>
+        </g>
+        <g class="tree-layer reached">
+          <path d="M46 29 L68 87"/>
+          <path d="M90 29 L68 87"/>
+          <path d="M134 29 L156 87"/>
+          <path d="M178 29 L156 87"/>
+          <path d="M222 29 L244 87"/>
+          <path d="M266 29 L244 87"/>
+          <path d="M310 29 L332 87"/>
+          <path d="M354 29 L332 87"/>
+          <circle cx="68" cy="87" r="7"/>
+          <circle cx="156" cy="87" r="7"/>
+          <circle cx="244" cy="87" r="7"/>
+          <circle cx="332" cy="87" r="7"/>
+        </g>
+        <g class="tree-layer">
+          <path d="M68 87 L112 145"/>
+          <path d="M156 87 L112 145"/>
+          <path d="M244 87 L288 145"/>
+          <path d="M332 87 L288 145"/>
+          <circle cx="112" cy="145" r="7"/>
+          <circle cx="288" cy="145" r="7"/>
+        </g>
+        <g class="tree-layer">
+          <path d="M112 145 L200 203"/>
+          <path d="M288 145 L200 203"/>
+          <circle cx="200" cy="203" r="12"/>
+        </g>
+      </svg>
+        </a>
+        <div>
+          <p class="eyebrow">neural_shift_cuda · Software</p>
+          <h2><a href="../projects/neural-shift-cuda.html">neural_shift_cuda</a></h2>
+          <p class="authors"><strong>Trishit Mukherjee</strong> · Lead developer</p>
+          <p>CUDA lanes gather and combine shifted pixel values in parallel. A tree reduction replaces the serial sum for SAND, SSD and NECTR, with PyTorch autograd support.</p>
+          <div class="link-row">
+            <a class="open" href="../projects/neural-shift-cuda.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="button" href="https://github.com/trishitmg/neural_shift_cuda"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
+          </div>
+        </div>
+      </article>
+      <div class="related">
+        <a href="contractive.html">Lightweight contractive networks →</a>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 Trishit Mukherjee</span>
+        <a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

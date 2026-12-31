@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lightweight contractive networks · Trishit Mukherjee</title>
+    <meta name="description" content="A reconstruction can improve for hundreds of iterations and then deteriorate. We study how a small contractive network can stabilize a pretrained operator, and how a learned regularizer can recover tissue responses in perfusion MRI.">
+    <meta property="og:title" content="Lightweight contractive networks · Trishit Mukherjee">
+    <meta property="og:description" content="A reconstruction can improve for hundreds of iterations and then deteriorate. We study how a small contractive network can stabilize a pretrained operator, and how a learned regularizer can recover tissue responses in perfusion MRI.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../theme.js"></script>
+    <script src="../site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../index.html" aria-label="Trishit Mukherjee home">
+          <span class="monogram">TM</span>
+          <span>Trishit Mukherjee</span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="../index.html#research">Research</a>
+          <a href="../index.html#about">About</a>
+          <a href="../assets/trishit-mukherjee-cv.pdf">CV</a>
+          <a class="contact-link" href="../index.html#contact">Contact</a>
+          <div class="preferences">
+            <button type="button" data-sound aria-pressed="true" aria-label="Sound effects">
+              <i class="fa fa-volume-high" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-theme-toggle aria-label="Switch color theme">
+              <i class="fa fa-sun" aria-hidden="true"></i>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <p class="breadcrumbs">
+        <a href="../index.html#research">All research</a> / Area 02
+      </p>
+      <section class="detail-hero">
+        <h1>Lightweight Contractive Networks for Stable Image Reconstruction</h1>
+        <p class="detail-lead">A reconstruction can improve for hundreds of iterations and then deteriorate. We study how a small contractive network can stabilize a pretrained operator, and how a learned regularizer can recover tissue responses in perfusion MRI.</p>
+      </section>
+      <article class="entry" id="costa">
+        <a class="visual costa" href="../projects/costa.html" aria-label="Open CoSTA · ViSTA">
+          <img src="../assets/costa/stability.png" alt="Published PSNR curves showing the effect of anchor quality on stabilization">
+        </a>
+        <div>
+          <p class="eyebrow">CoSTA · ViSTA · ECCV 2026</p>
+          <h2><a href="../projects/costa.html">Stabilizing Deep Reconstruction Operators with Contractive Anchoring</a></h2>
+          <p class="authors">Arghya Sinha · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury</p>
+          <p>ViSTA introduced adaptive contractive averaging. CoSTA learns a lightweight anchor and blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.</p>
+          <div class="link-row">
+            <a class="open" href="../projects/costa.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="button primary" href="https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13">ECCV publication</a>
+            <a class="button arxiv" href="https://arxiv.org/abs/2607.23341">CoSTA <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a>
+            <a class="button arxiv" href="https://arxiv.org/abs/2508.01441">ViSTA <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a>
+            <a class="button" href="https://github.com/trishitmg/costa"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="red-ccd">
+        <a class="visual red-ccd" href="../projects/red-ccd.html" aria-label="Open RED-CCD">
+          <img src="../assets/red-ccd/perfusion_maps.png" alt="Ground truth, RED-CCD and oSVD reconstructed CBF, CBV and MTT perfusion maps">
+        </a>
+        <div>
+          <p class="eyebrow">RED-CCD · Preprint · 2026</p>
+          <h2><a href="../projects/red-ccd.html">Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution</a></h2>
+          <p class="authors">Debarghya Nandi · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury</p>
+          <p>A strongly convex spatiotemporal regularizer recovers nonnegative tissue responses in perfusion MRI. The learned prior handles changes in the arterial input function without retraining or retuning.</p>
+          <div class="link-row">
+            <a class="open" href="../projects/red-ccd.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="button arxiv" href="https://arxiv.org/abs/2612.47095"><img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a>
+            <a class="button" href="https://github.com/Debarghya1986/ISBI_2027_Perfusion"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
+          </div>
+        </div>
+      </article>
+      <div class="related">
+        <a href="affinities.html">Affinity-based kernel denoisers →</a>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 Trishit Mukherjee</span>
+        <a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

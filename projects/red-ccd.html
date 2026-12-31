@@ -76,20 +76,32 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="header">
       <div class="wrap header-inner">
-        <a class="brand" href="../index.html">
-          <span class="monogram" aria-hidden="true">TM</span><span>Trishit Mukherjee</span>
+        <a class="brand" href="../index.html" aria-label="Trishit Mukherjee home">
+          <span class="monogram">TM</span>
+          <span>Trishit Mukherjee</span>
         </a>
         <nav class="nav" aria-label="Main navigation">
           <a href="../index.html#research">Research</a>
-          <a href="costa.html">CoSTA</a>
+          <a href="../index.html#about">About</a>
           <a href="../assets/trishit-mukherjee-cv.pdf">CV</a>
-          <a href="../index.html#contact">Contact</a>
-          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Change colour theme">Theme</button>
+          <a class="contact-link" href="../index.html#contact">Contact</a>
+          <div class="preferences">
+            <button type="button" data-sound aria-pressed="true" aria-label="Sound effects">
+              <i class="fa fa-volume-high" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-theme-toggle aria-label="Switch color theme">
+              <i class="fa fa-sun" aria-hidden="true"></i>
+            </button>
+          </div>
         </nav>
       </div>
     </header>
     <main class="wrap" id="main">
-      <p class="breadcrumbs"><a href="../index.html#research">Selected research</a> / RED-CCD</p>
+      <p class="breadcrumbs">
+        <a href="../index.html#research">Research</a> /
+        <a href="../research/contractive.html">Lightweight contractive networks</a> /
+        RED-CCD
+      </p>
       <section class="detail-hero">
         <p class="eyebrow">RED-CCD · Perfusion MRI</p>
         <h1>Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution</h1>
@@ -110,7 +122,7 @@
           <a class="button" href="#reconstruction">Reconstruction &amp; theory</a>
           <a class="button" href="#results">Results</a>
           <a class="button" href="#generalization">AIF generalization</a>
-          <a class="button" href="https://github.com/Debarghya1986/ISBI_2027_Perfusion">Code</a>
+          <a class="button" href="https://github.com/Debarghya1986/ISBI_2027_Perfusion"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
         </div>
       </section>
       <section class="section red-ccd-section" id="motivation">
@@ -399,7 +411,7 @@
     <footer class="footer">
       <div class="wrap footer-inner">
         <span>© 2026 Trishit Mukherjee</span>
-        <span>RED-CCD · Research project</span>
+        <a href="#main">Back to top ↑</a>
       </div>
     </footer>
   </body>

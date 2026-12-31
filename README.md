@@ -1,48 +1,44 @@
-# Trishit Mukherjee — research portfolio
+# Trishit Mukherjee · Research portfolio
 
-A static academic website with a homepage, four research project pages, and a research software page:
+This folder is ready to publish as a static GitHub Pages site. No Node, package manager or server-side rendering is required.
 
-- **SSD**: Trainable Symmetric Stochastic Denoisers for Convergent High-Quality Image Reconstruction.
-- **SAND**: Stochastic Affinity Neural Denoisers for Convergent Reconstruction (starter page).
-- **NECTR — ICML 2026**: Trainable Nonexpansive Denoisers for Contractive Image Reconstruction.
-- **CoSTA — ECCV 2026**: Stabilizing Deep Reconstruction Operators with Contractive Anchoring.
-- **neural_shift_cuda — research software**: CUDA acceleration for symmetric and asymmetric kernel aggregation in NECTR, SSD and SAND.
+## Preview and publish
 
-Includes published research figures, accessible image-comparison sliders, figure enlargement, paper/code links, citation copying, and the current one-page CV. The comparisons show saved paper outputs; they do not run a neural network in the browser.
+1. Unzip the archive. From the folder containing this README and index.html, run `python3 -m http.server 8000 --bind 127.0.0.1`.
+2. Open http://127.0.0.1:8000/ in a browser. Use a local server so that all SVG icons and preferences work consistently. MathJax on the project pages loads from jsDelivr and needs an internet connection.
+3. Copy the **contents** of the portfolio folder to the root of your existing trishitmg.github.io checkout. Keep your existing .git directory. Include the new research/, assets/icons/ and tools/ directories.
+4. Review the changes, commit and push to the branch that publishes your site. The existing project URLs remain valid. The HTML is already generated; no build step is needed to publish this ZIP.
+5. Check https://trishitmg.github.io/ after the Pages deployment completes. Refresh the browser if an old stylesheet is cached.
 
-## Publish
+## Navigation
 
-The recommended repository is `trishitmg/trishitmg.github.io`. Upload **the contents of this folder** to the repository root, then select **Settings → Pages → Deploy from a branch → main → /(root) → Save**.
+- The homepage combines a compact list and a single live preview. Hover or focus a row to see the preview. Click or tap the name to open the full project directly.
+- The two category headings open research/affinities.html and research/contractive.html. The latter lists CoSTA with ViSTA, then RED-CCD. ViSTA links to its own preprint, with no separate project page.
+- Each project links back to its research category. The CUDA page keeps the #aggregation, #asymmetric, #symmetric, #parallel-reduction and #benchmarks anchors.
+- The color button cycles white → sepia → dark. Sound is enabled by default after the browser allows audio playback. Use the speaker to mute it. The browser stores both preferences. Reduced-motion mode skips the circular reveal.
 
-The resulting user site will be `https://trishitmg.github.io/` once GitHub successfully publishes it. This package has not yet been uploaded or deployed.
+## Edit the site
 
-See [GITHUB_PAGES_GUIDE.md](GITHUB_PAGES_GUIDE.md) for the full setup, editing, troubleshooting, and rollback guide.
-
-## Edit
-
-| File | Purpose |
+| Change | Where to edit |
 | --- | --- |
-| `index.html` | Homepage biography, contact details, and project cards |
-| `projects/ssd.html` | SSD architecture, normalizations, reconstruction, results |
-| `projects/sand.html` | SAND starter: directed affinities, normalization, convergence and reconstruction; add public paper/code and figures later |
-| `projects/nectr.html` | NECTR project text, links, figures, and citation |
-| `projects/costa.html` | CoSTA project text, links, figures, and citation |
-| `projects/neural-shift-cuda.html` | CUDA aggregation explanation, reported benchmarks, and code links |
-| `styles.css` | Shared colors, typography, layout, and mobile styles. Theme palettes live in the `:root` blocks at the start and end of the file |
-| `site.js` | Image comparisons, figure enlargement, and citation copying |
-| `theme.js` | Light / sepia / dark theme toggle (remembers the visitor's choice) |
-| `assets/` | Figure crops, favicon, and CV PDF |
-| `.nojekyll` | Publishes static files without Jekyll processing |
+| Project order, short summaries, preview image paths and resource links | tools/research.json, then rebuild |
+| Intro, profiles, email, about, common navigation and footer | tools/build.py, then rebuild |
+| Paper text, equations, comparisons, author details and citations | projects/*.html, inside the main element below the breadcrumbs |
+| Light, sepia and dark colors, typography, breakpoints | styles.css |
+| Theme transitions, remembered preferences, sound effects | theme.js |
+| Preview selection, image comparisons, zoom, citation copy, reduction rounds | site.js |
+| One-page and full CV | Replace the two same-named PDF files in assets/ |
 
-There is no package installation or compilation step. Open `index.html` locally to review it, or use `python3 -m http.server 8000` from this folder and visit `http://localhost:8000`.
+### Add a project
 
-## Research and asset provenance
+1. Create a readable HTML file under projects/ from a similar existing page. Update the title, metadata, paper links, equations, image descriptions, citation and related links. Keep the header, breadcrumb and footer elements.
+2. Put the figures in a new folder under assets/. Keep plots in PNG or SVG and link to original PDFs where available.
+3. Copy an entry in the appropriate works list in tools/research.json. The slug must be the project filename without .html. Set the key, title, authors, tag, summary, art, alt and links fields. Image paths start with assets/. Use trusted HTML for the authors field. To add a text-only project, edit the empty-art fallback in figure() in tools/build.py.
+4. Run `python3 tools/build.py` from the portfolio folder. It writes index.html and both research pages. In projects/ it replaces only the shared header, footer and breadcrumb. It leaves the scientific contents intact.
+5. Review the generated pages locally and commit them along with your data, tools and figures. Direct edits to generated parts will be replaced on the next rebuild.
 
-Publication titles, authors, venues, DOI, and links were checked against the latest one-page CV, the papers, the NECTR repository, and the Springer publication page on 4 October 2026.
+## Assets and attribution
 
-- NECTR figures 1–3 were extracted from the supplied ICML manuscript, dated 29 June 2026 in the source collection. The operator description explicitly distinguishes raw normalization from the symmetrized denoiser and the fixed-reference convergence guarantee.
-- CoSTA figures 4, 5, 6, and 7 were extracted from the supplied 26 June 2026 manuscript. Figure 6 values and the figure descriptions were checked against the later 4 August 2026 manuscript. The crops retain the original image annotations and reported curves; no numerical trajectories were synthesized.
-- neural_shift_cuda descriptions were checked against the repository README, CUDA kernel, Python autograd wrappers, and NECTR integration at commit `835ebb86653e88b8b880293d9595cbbcb9371e1d`. The speedup chart uses the README’s reported full-step medians; these benchmarks were not rerun. The parallel-reduction diagram is conceptual, with eight illustrative contributions. The latest previously supplied ZIP was inspected as a reference.
-- `assets/trishit-mukherjee-cv.pdf` is the latest one-page CV dated 4 October 2026 in the source collection.
+The site uses the supplied research figures, diagrams, arXiv wordmark, and CVs. The comparisons display saved results, not live inference. The CUDA figures and table show the supplied benchmarks; the eight-contribution reduction is a conceptual example. Update the table and all three SVG theme versions together when adding measurements.
 
-Figures retain the rights of their original authors and publications. This package does not assign a new license to the research figures or papers. Full papers are linked through their public publication pages rather than copied into this website.
+The bundled [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2) SVG icons are by Fonticons, Inc. under CC BY 4.0. See [the license](assets/icons/LICENSE.txt). Figures and papers retain their original rights.
