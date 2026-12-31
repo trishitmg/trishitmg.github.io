@@ -25,6 +25,7 @@
   /* Typography: change these variables to try another font across the site. */
   --font-body: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-heading: var(--font-body);
+  --font-project: "Host Grotesk", var(--font-body);
   --font-name: var(--font-heading);
   --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-logo: Georgia, serif;
@@ -356,6 +357,21 @@ p + p {
 }
 
 /* ---------- Project pages ---------- */
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("assets/fonts/host-grotesk.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+
+/* Shared reading face. Preserve the display, interface and monospace styles. */
+.identity p:not(.role), .preview p, .profile-section p,
+.entry p:not(.eyebrow), .area-intro p, .area-intro figcaption, .references li,
+.detail-hero .detail-lead,
+.detail-hero ~ .section :is(p:not(.eyebrow), li, figcaption, dd, blockquote) {
+  font-family: var(--font-project);
+}
+
 .detail-hero {
   padding: 35px 0 42px;
   text-align: left;
@@ -716,7 +732,7 @@ figcaption {
 }
 .brand, .nav { font-size: 14px; font-weight: 400; }
 .brand > span + span, .eyebrow, .role, .meta, .profiles, .number, .venue, .open,
-.breadcrumbs, .footer, .work-row, .rounds button {
+.breadcrumbs, .footer, .work-row {
   font-family: var(--mono);
 }
 .brand > span + span, .breadcrumbs, .footer, .role, .profiles { font-size: 13px; }
@@ -764,7 +780,7 @@ p { text-wrap: pretty; }
 .button .fa { font-size: 16px; }
 .button.arxiv { padding: 5px 12px; }
 .button.arxiv .arxiv-logo { height: 23px; }
-.profiles, .profiles a, .group-link, .open, .meta, .rounds {
+.profiles, .profiles a, .group-link, .open, .meta {
   display: flex;
   align-items: center;
 }
@@ -857,7 +873,6 @@ p { text-wrap: pretty; }
   object-fit: contain;
 }
 .visual.sand, .visual.neural-shift-cuda { background: var(--wash); }
-.sand-type { font-size: clamp(21px,2.6vw,36px); line-height: 1.15; letter-spacing: -.04em; }
 .preview h2 { margin: 20px 0 12px; font-size: clamp(22px,2vw,27px); }
 .preview p, .entry p:not(.authors,.eyebrow) { color: var(--muted); font-size: 15px; line-height: 1.55; }
 .preview .link-row, .entry .link-row { margin-top: 18px; gap: 8px; }
@@ -878,8 +893,94 @@ p { text-wrap: pretty; }
 .entry .authors { margin-top: 8px; }
 .entry .visual { margin-top: 5px; }
 .entry .visual.red-ccd { aspect-ratio: 1.25; }
-.entry .sand-type { font-size: 22px; }
-.entry + .related { margin: 0 0 42px; }
+.references + .related { margin: 0 0 42px; }
+
+/* Category introductions and interactive fields */
+.area-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 5%;
+  align-items: center;
+  margin-top: 32px;
+}
+.area-intro:has(.field[hidden]) { display: block; }
+.area-intro h2 { font-size: 1.4rem; margin-bottom: 14px; }
+.area-intro p { color: var(--muted); }
+.cite { white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
+.cite:hover { text-decoration: underline; }
+.field-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.field button {
+  font: 12px var(--mono);
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  padding: 7px 11px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.field button:hover { color: var(--blue); background: var(--wash); }
+.field canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  height: auto;
+  border-radius: 5px;
+  background: var(--wash);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.field figcaption, .sand-diagram figcaption { margin-top: 10px; line-height: 1.45; }
+.references { border-top: 1px solid var(--line); padding: 32px 0; }
+.references h2 { font-size: 1.45rem; }
+.references ol { padding-left: 2em; margin: 18px 0 0; color: var(--muted); }
+.references li { font-size: 15px; padding: 5px 4px; overflow-wrap: anywhere; }
+.references li::marker { content: "[" counter(list-item) "] "; color: var(--blue); }
+.references li:target { background: var(--wash); color: var(--ink); }
+.references a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+@media (max-width: 840px) {
+  .area-intro { grid-template-columns: 1fr; gap: 22px; margin-top: 24px; }
+  .field { width: min(100%, 540px); justify-self: center; }
+}
+
+/* Directed weights: the first index denotes the receiving pixel. */
+.sand-diagram { margin-top: 22px; max-width: 420px; }
+.visual.sand { text-decoration: none; }
+.edge-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 5% 0;
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 4px;
+  font: italic 19px Georgia, serif;
+}
+.pixel {
+  display: grid;
+  place-items: center;
+  width: 15%;
+  aspect-ratio: 1;
+  background: var(--paper);
+  border: 1px solid var(--blue);
+  border-radius: 14%;
+}
+.arrows { width: 44%; display: grid; gap: 18px; margin: 0 4%; text-align: center; }
+.arrows span { position: relative; line-height: 1; }
+.arrows span:first-child { border-bottom: 4px solid var(--blue); padding-bottom: 6px; }
+.arrows span:last-child { border-top: 1.5px solid var(--blue); padding-top: 6px; }
+.arrows span::after {
+  content: "";
+  position: absolute;
+  border: 6px solid transparent;
+}
+.arrows span:first-child::after { right: -8px; bottom: -8px; border-left: 10px solid var(--blue); }
+.arrows span:last-child::after { left: -6px; top: -5px; border-width: 4px; border-right: 8px solid var(--blue); }
 
 
 /* Paper and software pages */
@@ -899,8 +1000,6 @@ p { text-wrap: pretty; }
 .aggregation { margin-top: 26px; }
 .aggregation p { margin-top: 10px; color: var(--muted); }
 .aggregation .formula { margin: 16px 0; }
-.rounds { gap: 8px; flex-wrap: wrap; margin: 22px 0 12px; }
-.rounds [aria-pressed="true"] { background: var(--blue); color: var(--on-accent); }
 .citation { max-width: 100%; overflow-x: auto; }
 ::view-transition-old(root), ::view-transition-new(root) {
   animation: none;
@@ -919,7 +1018,6 @@ p { text-wrap: pretty; }
   .detail-grid, .showcase { gap: 26px; }
   .nav { gap: 16px; }
   .entry { grid-template-columns: 28% minmax(0,1fr); gap: 4%; }
-  .entry .sand-type { font-size: 17px; }
 }
 @media (max-width: 780px) {
   .workbench, .entry, .profile-section, .detail-grid, .showcase,
@@ -936,7 +1034,6 @@ p { text-wrap: pretty; }
   .entry, .profile-section, .section { padding: 30px 0; }
   .entry .visual { max-width: 420px; width: 100%; }
   .entry .visual.red-ccd { max-width: 300px; }
-  .entry .visual.sand { display: none; }
   .detail-hero { padding: 22px 0 30px; }
   .detail-hero h1 { font-size: clamp(1.75rem, 6vw, 2.45rem); }
   .detail-lead { font-size: 17px; }
@@ -954,8 +1051,6 @@ p { text-wrap: pretty; }
   .work-row { font-size: 13px; gap: 6px; }
   .meta, .eyebrow { font-size: 10.5px; }
   .footer-inner { gap: 8px; }
-  .rounds button { padding: 6px; font-size: 12px; }
-  .rounds { gap: 5px; }
   .preview .meta span:last-child { text-align: right; }
 }
 @media (max-width: 360px) {
@@ -967,58 +1062,193 @@ p { text-wrap: pretty; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Theme-aware reduction diagram */
 .fa-orcid { --icon: url("assets/icons/orcid.svg"); }
-.reduction-layout {
+
+/* Neural Shift CUDA: HTML arithmetic diagrams and measured timings. */
+.reduction-layout .eyebrow { margin-bottom: 16px; }
+.reduction-copy {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 32px 0 18px;
+}
+.reduction-copy h2 { font-size: 1.35rem; }
+.reduction-copy p { margin-top: 10px; color: var(--muted); }
+.reduction-layout .open { font: inherit; }
+.cuda-demo {
+  --cell: 30px;
+  --step: 22px;
+  background: var(--wash);
+  border-radius: 6px;
+  padding: clamp(14px, 2.5vw, 30px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.cuda-controls[hidden], .cuda-bench[hidden] { display: none; }
+.cuda-controls:not([hidden]) { display: flex; gap: 8px; }
+.cuda-controls .button { min-width: 78px; justify-content: center; }
+.cuda-status { color: var(--muted); font-size: 15px; }
+.cuda-plots {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 5vw, 58px);
-  align-items: start;
+  gap: 6%;
 }
-.reduction-layout .eyebrow {
-  margin: 4px 0 18px;
-  line-height: 1.5;
-}
-.tree-graphic {
-  display: block;
-  width: 100%;
-  aspect-ratio: 5 / 3;
-  color: var(--blue);
-  border-radius: 8px;
-  background-color: var(--wash);
-  background-image: radial-gradient(color-mix(in srgb, currentColor 16%, transparent) 1px, transparent 1px);
-  background-size: 16px 16px;
-  background-position: center;
-}
-.tree-layer { opacity: .13; transition: opacity .24s ease; }
-.tree-layer.reached { opacity: 1; }
-.tree-graphic path { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .78; }
-.tree-graphic circle { fill: currentColor; }
-.reduction .rounds {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 14px 0;
+.cuda-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 6px;
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 14px;
 }
-.reduction .rounds button {
-  min-height: 38px;
-  padding: 5px 0;
+.cuda-count, .cuda-cell, .cuda-ms, .cuda-factor, .cuda-thumbnail {
+  font: 13px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.cuda-count { color: var(--muted); }
+.cuda-level { display: flex; }
+.cuda-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--cell);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.cuda-cell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: calc(50% - var(--cell) / 2);
+  width: var(--cell);
+  height: var(--cell);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-sizing: border-box;
+  transition: background-color .22s, border-color .22s;
+}
+.cuda-cell.used { color: var(--blue); }
+.cuda-cell.used::before { border-color: var(--blue); }
+.cuda-cell.current { color: var(--on-accent); }
+.cuda-cell.current::before { background: var(--blue); }
+.cuda-branch + .cuda-branch { margin-top: var(--step); }
+.cuda-branch + .cuda-branch .cuda-cell:not(.used),
+.cuda-totals .cuda-cell:not(.used) { color: transparent; }
+.cuda-cell::after {
+  position: absolute;
+  z-index: -2;
+  content: "";
+  pointer-events: none;
+  color: var(--line);
+  color: color-mix(in srgb, var(--muted) 38%, transparent);
+}
+.cuda-cell.used::after { color: var(--blue); }
+.cuda-branch + .cuda-branch .cuda-cell::after {
+  left: 25%;
+  top: calc(-1 * var(--step));
+  width: 50%;
+  height: var(--step);
+  background:
+    linear-gradient(currentColor 0 0) top left / 1.5px 50%,
+    linear-gradient(currentColor 0 0) top right / 1.5px 50%,
+    linear-gradient(currentColor 0 0) center / 100% 1.5px,
+    linear-gradient(currentColor 0 0) bottom / 1.5px 50%;
+  background-repeat: no-repeat;
+}
+.cuda-totals {
+  --drop: calc(2 * var(--cell) + 3 * var(--step));
+  margin-top: var(--drop);
+  background: linear-gradient(var(--muted) 0 0) center / 87.5% 1px no-repeat;
+}
+.cuda-totals .cuda-cell::after {
+  height: var(--drop);
+  bottom: 100%;
+  left: calc(50% - .75px);
+  width: 1.5px;
+  background: currentColor;
+}
+
+.preview .cuda-demo {
+  --cell: clamp(22px, 2.4vw, 28px);
+  --step: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+}
+.preview .cuda-plots { grid-template-columns: 100%; gap: 16px; }
+.preview .cuda-totals { --drop: 16px; }
+.preview .cuda-status { font-size: 13px; min-height: 3.1em; }
+.preview .cuda-label { font-size: 15px; margin-bottom: 9px; }
+.preview .cuda-count { font-size: 11px; }
+.cuda-thumbnail {
+  width: 82%;
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
   font-size: clamp(11px, 1.25vw, 14px);
-  white-space: nowrap;
 }
-.reduction .rounds [aria-pressed="true"] { border-color: var(--blue); }
-.reduction .rounds button:focus-visible { outline-offset: 2px; outline: 2px solid var(--blue); }
-.tree-note, .reduction-copy p { color: var(--muted); font-size: 16px; line-height: 1.55; }
-.reduction-copy h2 { font-size: clamp(1.55rem, 2.3vw, 2rem); }
-.reduction-copy p { margin: 12px 0 23px; }
-.reduction-copy .open { font: inherit; }
-.entry .visual.neural-shift-cuda { aspect-ratio: 5 / 3; padding: 0; }
-.preview .tree-graphic { height: auto; }
-.preview .tree-note { font-size: 14px; }
+.cuda-thumbnail span { display: flex; justify-content: space-between; }
+.cuda-thumbnail i { height: 7px; background: var(--muted); border-radius: 2px; }
+.cuda-thumbnail i:last-child { width: 42.857%; background: var(--blue); }
+.entry .visual.neural-shift-cuda { aspect-ratio: 5 / 3; }
+.cuda-key, .cuda-key span { display: flex; align-items: center; }
+.cuda-key { gap: 8px 24px; flex-wrap: wrap; margin: 22px 0 12px; font-size: 14px; }
+.cuda-key span::before {
+  content: "";
+  height: 9px;
+  width: 20px;
+  border-radius: 2px;
+  background: var(--muted);
+  margin-right: 8px;
+}
+.cuda-model {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr) 5rem;
+  gap: 22px;
+  align-items: center;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.cuda-model-name { font-size: 15px; font-weight: 500; }
+.cuda-measure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9ch;
+  align-items: center;
+  gap: 12px;
+  font: 13px/1.5 var(--mono);
+}
+.cuda-measure + .cuda-measure { margin-top: 3px; }
+.cuda-track { background: var(--wash); border-radius: 2px; }
+.cuda-fill { display: block; height: 10px; border-radius: 2px; background: var(--muted); }
+.cuda-key span:last-child::before, .cuda-measure:last-child .cuda-fill { background: var(--blue); }
+.cuda-ms, .cuda-factor { text-align: right; white-space: nowrap; }
+.cuda-measure:first-child .cuda-ms { color: var(--muted); }
+.cuda-factor { color: var(--blue); font-size: 17px; font-weight: 600; }
+.cuda-data { border-top: 1px solid var(--line); margin-bottom: 18px; }
+.cuda-data summary { cursor: pointer; padding-top: 16px; color: var(--blue); }
 @media (max-width: 780px) {
-  .reduction-layout { grid-template-columns: 100%; gap: 28px; }
-  .reduction .rounds button { font-size: clamp(11px, 3.2vw, 14px); }
+  .reduction-copy, .cuda-demo, .cuda-plots { grid-template-columns: 100%; gap: 18px; }
+  .cuda-demo { --step: 16px; --cell: clamp(22px, 7vw, 30px); }
+  .cuda-totals { --drop: 22px; }
+  .cuda-status { min-height: 3.25em; }
+  .cuda-count { font-size: 11px; }
+  .cuda-label { font-size: 15px; }
+  .cuda-model { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; }
+  .cuda-bars { grid-column: 1 / -1; grid-row: 2; }
+  .cuda-factor { grid-row: 1; grid-column: 2; font-size: 15px; }
+}
+@media (max-width: 380px) {
+  .preview .cuda-demo { padding: 10px; --cell: 21px; }
+  .cuda-label { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tree-layer { transition: none; }
+  .cuda-cell::before { transition: none; }
 }

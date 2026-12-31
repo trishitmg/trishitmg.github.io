@@ -1,9 +1,11 @@
 """Regenerate the homepage, category pages and shared navigation. Python 3.9+."""
+import base64
 import json
 import re
 from pathlib import Path
 from html import escape
 from textwrap import indent
+from areas import areas
 
 ROOT = Path(__file__).resolve().parent.parent
 groups = json.loads((ROOT / 'tools/research.json').read_text())
@@ -57,7 +59,12 @@ def footer():
     </footer>"""
 
 
-def page(title, description, body, prefix=''):
+def page(title, description, body, prefix='', field=''):
+    field_script = ''
+    if field == 'affinities':
+        field_script += '\n    <script src="../assets/fields/flower.js" defer></script>'
+    if field:
+        field_script += '\n    <script src="fields.js" defer></script>'
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -71,7 +78,7 @@ def page(title, description, body, prefix=''):
     <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{prefix}styles.css">
     <script src="{prefix}theme.js"></script>
-    <script src="{prefix}site.js" defer></script>
+    <script src="{prefix}site.js" defer></script>{field_script}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -101,47 +108,45 @@ def resources(work, prefix=''):
     return '\n'.join(links)
 
 
-def tree(interactive=True):
-    """The same vector figure serves the paper, home preview and area listing."""
-    layers = []
-    for level in range(4):
-        n = 8 >> level
-        y = 29 + level * 58
-        spacing = 44 * 2**level
-        edges, nodes = [], []
-        for j in range(n):
-            x = 200 + (2*j + 1 - n) * spacing // 2
-            if level:
-                for offset in (-spacing//4, spacing//4):
-                    edges.append(f'<path d="M{x+offset} {y-58} L{x} {y}"/>')
-            nodes.append(f'<circle cx="{x}" cy="{y}" r="{12 if level == 3 else 7}"/>')
-        state = ' reached' if level <= 1 else ''
-        layers.append(f'<g class="tree-layer{state}">\n' + indent('\n'.join(edges+nodes),'  ') + '\n</g>')
-    svg = f"""<svg class="tree-graphic" viewBox="0 0 400 240" role="img" aria-label="Eight contributions reduced to four partial sums">
-{indent(chr(10).join(layers),'  ')}
-</svg>"""
+def reduction_demo(interactive=True):
+    """Eight sample contributions; site.js computes every intermediate sum."""
     if not interactive:
-        return svg
-    return f"""<div class="reduction" data-reduction>
-{indent(svg, '  ')}
-  <div class="rounds" role="group" aria-label="Parallel reduction stage">
-    <button type="button" class="button" aria-pressed="false">8 lanes</button>
-    <button type="button" class="button" aria-pressed="true">4 sums</button>
-    <button type="button" class="button" aria-pressed="false">2 sums</button>
-    <button type="button" class="button" aria-pressed="false">1 sum</button>
+        return """<span class="cuda-thumbnail" aria-hidden="true">
+  <span>Serial <b>7 steps</b></span>
+  <i></i>
+  <span>Parallel <b>3 rounds</b></span>
+  <i></i>
+</span>"""
+    return """<div class="cuda-demo" data-reduction data-values="3 1 4 2 5 3 2 4">
+  <div class="cuda-controls" hidden>
+    <button type="button" class="button primary" data-run>Run both</button>
+    <button type="button" class="button" data-step>Step</button>
   </div>
-  <p class="tree-note" aria-live="polite">Four pairs add simultaneously. Each pair combines two contributions into one partial sum, leaving four.</p>
+  <p class="cuda-status" role="status">Eight contributions. The serial loop takes seven additions in sequence; the parallel tree takes three rounds.</p>
+  <div class="cuda-plots" aria-hidden="true"></div>
 </div>"""
-
 
 
 def figure(work, prefix=''):
     if work['slug'] == 'neural-shift-cuda':
-        return tree(False)
+        return reduction_demo(False)
     if work['art']:
         themed = ' data-themed' if work['art'].startswith('assets/nsc/') else ''
         return f"""<img{themed} src="{prefix}{work['art']}" alt="{escape(work['alt'])}">"""
-    return """<span class="sand-type">Directed affinities.<br>Stable iterations.</span>"""
+    if work['slug'] == 'sand':
+        return edge_pair()
+    return f'<span>{escape(work["key"])}</span>'
+
+
+def edge_pair():
+    return """<span class="edge-pair" role="img" aria-label="Pixel j influences i more strongly than i influences j.">
+  <span class="pixel">j</span>
+  <span class="arrows">
+    <span>W<sub>ij</sub></span>
+    <span>W<sub>ji</sub></span>
+  </span>
+  <span class="pixel">i</span>
+</span>"""
 
 
 def listing(g, n):
@@ -167,9 +172,9 @@ def listing(g, n):
 
 def preview(w, initial):
     slug = w['slug']
-    visual = (tree() if slug == 'neural-shift-cuda' else
+    visual = (reduction_demo() if slug == 'neural-shift-cuda' else
               f'<a class="visual {slug}" href="projects/{slug}.html" tabindex="-1" aria-hidden="true">\n'
-              f'  {figure(w)}\n</a>')
+              f'{indent(figure(w), chr(32) * 2)}\n</a>')
     return f"""<article data-preview="{slug}"{'' if initial else ' hidden'}>
   <div class="meta">
     <span>{escape(w['tag'])}</span>
@@ -188,8 +193,9 @@ def homepage():
     socials = '\n'.join(f'<a href="{escape(url)}">{icon(key)} {label}</a>' for key, label, url in profiles)
     if not any(key == 'orcid' for key, _, _ in profiles):
         socials += '\n<!-- <a href="https://orcid.org/YOUR-ORCID-ID"><i class="fa fa-orcid" aria-hidden="true"></i> ORCID</a> -->'
-    lists = '\n'.join(listing(g, i) for i, g in enumerate(groups, 1))
-    works = [w for g in groups for w in g['works']]
+    home_groups = [dict(g, works=[dict(w, **w.get('home', {})) for w in g['works']]) for g in groups]
+    lists = '\n'.join(listing(g, i) for i, g in enumerate(home_groups, 1))
+    works = [w for g in home_groups for w in g['works']]
     cards = '\n'.join(preview(w, i == 0) for i, w in enumerate(works))
     body = f"""<div class="workbench">
   <div>
@@ -216,7 +222,7 @@ def homepage():
     <p>My research combines operator theory, optimization and deep learning for inverse imaging. I also develop GPU implementations in PyTorch, C++ and CUDA.</p>
     <p>I completed my M.Tech. in Artificial Intelligence at IISc and my B.E. in Computer Science and Engineering at Jadavpur University.</p>
     <div class="link-row">
-      <a class="button" href="assets/trishit-mukherjee-cv.pdf">{icon('file-lines')} One-page CV</a>
+      <!-- <a class="button" href="assets/trishit-mukherjee-cv.pdf">{icon('file-lines')} One-page CV</a> -->
       <a class="button" href="assets/trishit-mukherjee-full-cv.pdf">{icon('file-lines')} Full CV</a>
     </div>
   </div>
@@ -238,7 +244,7 @@ def category(g, number):
         url = f'../projects/{slug}.html'
         cards.append(f"""<article class="entry" id="{slug}">
   <a class="visual {slug}" href="{url}" aria-label="Open {escape(w['key'])}">
-    {figure(w, '../')}
+{indent(figure(w, '../'), '    ')}
   </a>
   <div>
     <p class="eyebrow">{escape(w['key'])} · {escape(w['tag'])}</p>
@@ -251,23 +257,60 @@ def category(g, number):
     </div>
   </div>
 </article>""")
+    area = areas[g['id']]
+    refs = []
+    for n, (authors, title, url, source) in enumerate(area['refs'], 1):
+        refs.append(f"""    <li id="ref-{n}">
+      {escape(authors)}, “<a href="{escape(url)}">{escape(title)}</a>,” {source}
+    </li>""")
+
+    def cite(match):
+        n = int(match.group(1))
+        title = area['refs'][n - 1][1]
+        return f'<a class="cite" href="#ref-{n}" title="{escape(title)}">[{n}]</a>'
+
+    paragraphs = '\n'.join('      <p>' + re.sub(r'\[(\d+)\]', cite, escape(p)) + '</p>'
+                           for p in area['paragraphs'])
     other = groups[1-number]
     body = f"""<p class="breadcrumbs">
   <a href="../index.html#research">All research</a> / Area {number+1:02}
 </p>
 <section class="detail-hero">
   <h1>{escape(g['title'])}</h1>
-  <p class="detail-lead">{escape(g['intro'])}</p>
+  <div class="area-intro">
+    <div>
+      <h2>{escape(area['question'])}</h2>
+{paragraphs}
+    </div>
+    <figure class="field" data-field="{g['id']}" hidden>
+      <div class="field-bar">
+        <span class="eyebrow">{area['label']}</span>
+        <button type="button" data-play>Pause</button>
+      </div>
+      <canvas width="480" height="300" tabindex="0" aria-label="{area['alt']} Use arrow keys to move." aria-describedby="field-caption"></canvas>
+      <figcaption id="field-caption">{area['caption']}</figcaption>
+    </figure>
+  </div>
 </section>
 {chr(10).join(cards)}
+<section class="references" id="references">
+  <h2>References</h2>
+  <ol>
+{chr(10).join(refs)}
+  </ol>
+</section>
 <div class="related">
   <a href="{other['id']}.html">{escape(other['short'])} →</a>
 </div>"""
-    return page(g['short']+' · Trishit Mukherjee', g['intro'], body, '../')
+    return page(g['short']+' · Trishit Mukherjee', g['intro'], body, '../', g['id'])
 
 
 if __name__ == '__main__':
     (ROOT / 'research').mkdir(exist_ok=True)
+    # The small embedded copy permits canvas pixel reads without a web server.
+    flower = ROOT / 'assets/fields/flower.png'
+    data = base64.b64encode(flower.read_bytes()).decode('ascii')
+    flower.with_suffix('.js').write_text(f'// Generated from flower.png by tools/build.py.\nwindow.fieldPhoto = "data:image/png;base64,{data}";\n')
     for number, group in enumerate(groups):
         for work in group['works']:
             project = ROOT / 'projects' / (work['slug'] + '.html')
@@ -279,8 +322,11 @@ if __name__ == '__main__':
       </p>"""
             for tag, replacement in [('header', header('../')), ('footer', footer()), ('p class="breadcrumbs"', crumb)]:
                 body = re.sub(f'<{tag}[^>]*>.*?</{tag.split()[0]}>', lambda _: replacement, body, count=1, flags=re.S)
+            if work['slug'] == 'sand':
+                block = '<!-- edges:start -->\n' + indent(edge_pair(), '              ') + '\n              <!-- edges:end -->'
+                body = re.sub(r'<!-- edges:start -->.*?<!-- edges:end -->', lambda _: block, body, flags=re.S)
             if work['slug'] == 'neural-shift-cuda':
-                block = '<!-- reduction:start -->\n' + indent(tree(), '          ') + '\n          <!-- reduction:end -->'
+                block = '<!-- reduction:start -->\n' + indent(reduction_demo(), '          ') + '\n          <!-- reduction:end -->'
                 body = re.sub(r'<!-- reduction:start -->.*?<!-- reduction:end -->', lambda _: block, body, flags=re.S)
             project.write_text(body)
         (ROOT / 'research' / (group['id'] + '.html')).write_text(category(group, number))

@@ -85,77 +85,43 @@
         <div id="parallel-reduction">
           <h2 class="eyebrow">Interactive example · Eight contributions</h2>
           <!-- reduction:start -->
-          <div class="reduction" data-reduction>
-            <svg class="tree-graphic" viewBox="0 0 400 240" role="img" aria-label="Eight contributions reduced to four partial sums">
-              <g class="tree-layer reached">
-                <circle cx="46" cy="29" r="7"/>
-                <circle cx="90" cy="29" r="7"/>
-                <circle cx="134" cy="29" r="7"/>
-                <circle cx="178" cy="29" r="7"/>
-                <circle cx="222" cy="29" r="7"/>
-                <circle cx="266" cy="29" r="7"/>
-                <circle cx="310" cy="29" r="7"/>
-                <circle cx="354" cy="29" r="7"/>
-              </g>
-              <g class="tree-layer reached">
-                <path d="M46 29 L68 87"/>
-                <path d="M90 29 L68 87"/>
-                <path d="M134 29 L156 87"/>
-                <path d="M178 29 L156 87"/>
-                <path d="M222 29 L244 87"/>
-                <path d="M266 29 L244 87"/>
-                <path d="M310 29 L332 87"/>
-                <path d="M354 29 L332 87"/>
-                <circle cx="68" cy="87" r="7"/>
-                <circle cx="156" cy="87" r="7"/>
-                <circle cx="244" cy="87" r="7"/>
-                <circle cx="332" cy="87" r="7"/>
-              </g>
-              <g class="tree-layer">
-                <path d="M68 87 L112 145"/>
-                <path d="M156 87 L112 145"/>
-                <path d="M244 87 L288 145"/>
-                <path d="M332 87 L288 145"/>
-                <circle cx="112" cy="145" r="7"/>
-                <circle cx="288" cy="145" r="7"/>
-              </g>
-              <g class="tree-layer">
-                <path d="M112 145 L200 203"/>
-                <path d="M288 145 L200 203"/>
-                <circle cx="200" cy="203" r="12"/>
-              </g>
-            </svg>
-            <div class="rounds" role="group" aria-label="Parallel reduction stage">
-              <button type="button" class="button" aria-pressed="false">8 lanes</button>
-              <button type="button" class="button" aria-pressed="true">4 sums</button>
-              <button type="button" class="button" aria-pressed="false">2 sums</button>
-              <button type="button" class="button" aria-pressed="false">1 sum</button>
+          <div class="cuda-demo" data-reduction data-values="3 1 4 2 5 3 2 4">
+            <div class="cuda-controls" hidden>
+              <button type="button" class="button primary" data-run>Run both</button>
+              <button type="button" class="button" data-step>Step</button>
             </div>
-            <p class="tree-note" aria-live="polite">Four pairs add simultaneously. Each pair combines two contributions into one partial sum, leaving four.</p>
+            <p class="cuda-status" role="status">Eight contributions. The serial loop takes seven additions in sequence; the parallel tree takes three rounds.</p>
+            <div class="cuda-plots" aria-hidden="true"></div>
           </div>
           <!-- reduction:end -->
         </div>
         <div class="reduction-copy">
-          <h2>Gather the shifts</h2>
-          <p>
-            For each output pixel, gather neighboring values and validity masks together.
-            Predict weights in batches, reusing the feature maps for attention models.
-          </p>
-          <h2>Distribute the work</h2>
-          <p>
-            SAND assigns independent weights to each direction. SSD and NECTR use inverse
-            pairs, so a lane can account for both directions. Each lane multiplies pixel
-            values by their weights and accumulates the terms it owns.
-          </p>
-          <h2>Reduce in parallel</h2>
-          <p>
-            Pairs of lanes add their partial sums simultaneously. The same tree can
-            accumulate weight masses alongside weighted pixel values. Eight contributions
-            still require seven additions, but the longest chain drops from seven to three.
-            For $J$ partial sums, the depth is $O(\log J)$ and the total work is $O(J)$.
-          </p>
-          <a class="open" href="#benchmarks">See all benchmarks <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+          <div>
+            <h2>Gather the shifts</h2>
+            <p>
+              For each output pixel, gather neighboring values and validity masks together.
+              Predict weights in batches, reusing the feature maps for attention models.
+            </p>
+          </div>
+          <div>
+            <h2>Distribute the work</h2>
+            <p>
+              SAND assigns independent weights to each direction. SSD and NECTR use inverse
+              pairs, so a lane can account for both directions. Each lane multiplies pixel
+              values by their weights and accumulates the terms it owns.
+            </p>
+          </div>
+          <div>
+            <h2>Reduce in parallel</h2>
+            <p>
+              Pairs of lanes add their partial sums simultaneously. The same tree can
+              accumulate weight masses alongside weighted pixel values. Eight contributions
+              still require seven additions, but the longest chain drops from seven to three.
+              For $J$ partial sums, the depth is $O(\log J)$ and the total work is $O(J)$.
+            </p>
+          </div>
         </div>
+        <a class="open" href="#benchmarks">See all benchmarks <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
       </section>
       <section class="section">
         <h2>What does a lane accumulate?</h2>
@@ -177,7 +143,7 @@
           <p>For the model-specific weights, see <a href="ssd.html#normalization">DSG-SSD and Metro-SSD</a> or <a href="nectr.html">NECTR</a>.</p>
         </article>
       </section>
-      <!-- EDIT: reported benchmark data. Update the table, SVG chart, and captions together. -->
+      <!-- EDIT: reported benchmark data. The comparison bars read their values from the table below. -->
       <section class="section" id="benchmarks" style="border-top:1px solid var(--line)">
         <div class="section-heading">
           <h2>Reported benchmarks</h2>
@@ -185,89 +151,85 @@
             Sum of median forward and backward times, excluding the optimizer step. Lower time is better.
           </p>
         </div>
-        <figure class="wide-figure">
-        <button
-          class="figure-link"
-          data-enlarge="neural_shift_cuda · reported training-step speedups"
-          aria-label="Enlarge reported speedup chart"
-        >
-          <img data-themed src="../assets/nsc/speedups.svg" alt="Reported full-step speedups: NECTR-DRUNet-Attn 2.29×, SAND 2.14×, Metro-SSD 2.00×, DSG-SSD 1.91×, NECTR-light 1.41×, NECTR-UNet 1.28×" width="1100" height="500">
-        </button>
-        <figcaption>
-          Full forward-and-backward speedups for six kernel denoisers. Batch size 8, image size
-          64 $\times$ 64, radius 5, fp32. Detailed timings and memory measurements appear below.
-        </figcaption>
-        </figure>
-        <div
-          class="table-scroll"
-          role="region"
-          aria-label="Reported training benchmarks"
-          tabindex="0"
-        >
-          <table class="benchmark-table">
-            <caption>Serial PyTorch shift loop versus neural_shift_cuda</caption>
-            <thead>
-              <tr>
-                <th scope="col">Model</th>
-                <th scope="col">Serial (ms)</th>
-                <th scope="col">Parallel (ms)</th>
-                <th scope="col">Speedup</th>
-                <th scope="col">Serial peak (MB)</th>
-                <th scope="col">Parallel peak (MB)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">NECTR-DRUNet-Attn</th>
-                <td>120.35</td>
-                <td>52.54</td>
-                <td><strong>2.29×</strong></td>
-                <td>419.4</td>
-                <td>434.6</td>
-              </tr>
-              <tr>
-                <th scope="row">SAND</th>
-                <td>204.66</td>
-                <td>95.73</td>
-                <td><strong>2.14×</strong></td>
-                <td>608.9</td>
-                <td>884.1</td>
-              </tr>
-              <tr>
-                <th scope="row">Metro-SSD</th>
-                <td>160.11</td>
-                <td>80.20</td>
-                <td><strong>2.00×</strong></td>
-                <td>455.8</td>
-                <td>840.8</td>
-              </tr>
-              <tr>
-                <th scope="row">DSG-SSD</th>
-                <td>152.76</td>
-                <td>79.94</td>
-                <td><strong>1.91×</strong></td>
-                <td>418.9</td>
-                <td>840.8</td>
-              </tr>
-              <tr>
-                <th scope="row">NECTR-light</th>
-                <td>196.65</td>
-                <td>139.14</td>
-                <td><strong>1.41×</strong></td>
-                <td>7843.7</td>
-                <td>7997.5</td>
-              </tr>
-              <tr>
-                <th scope="row">NECTR-UNet</th>
-                <td>377.74</td>
-                <td>295.93</td>
-                <td><strong>1.28×</strong></td>
-                <td>7775.8</td>
-                <td>9407.2</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="cuda-bench" data-bench hidden>
+          <div class="cuda-key">
+            <span>Serial PyTorch loop</span>
+            <span>Parallel CUDA</span>
+          </div>
         </div>
+        <details class="cuda-data" open>
+          <summary>Detailed timings and peak memory</summary>
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Reported training benchmarks"
+            tabindex="0"
+          >
+            <table class="benchmark-table">
+              <caption>Serial PyTorch shift loop versus neural_shift_cuda</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Serial (ms)</th>
+                  <th scope="col">Parallel (ms)</th>
+                  <th scope="col">Speedup</th>
+                  <th scope="col">Serial peak (MB)</th>
+                  <th scope="col">Parallel peak (MB)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">NECTR-DRUNet-Attn</th>
+                  <td>120.35</td>
+                  <td>52.54</td>
+                  <td><strong>2.29×</strong></td>
+                  <td>419.4</td>
+                  <td>434.6</td>
+                </tr>
+                <tr>
+                  <th scope="row">SAND</th>
+                  <td>204.66</td>
+                  <td>95.73</td>
+                  <td><strong>2.14×</strong></td>
+                  <td>608.9</td>
+                  <td>884.1</td>
+                </tr>
+                <tr>
+                  <th scope="row">Metro-SSD</th>
+                  <td>160.11</td>
+                  <td>80.20</td>
+                  <td><strong>2.00×</strong></td>
+                  <td>455.8</td>
+                  <td>840.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">DSG-SSD</th>
+                  <td>152.76</td>
+                  <td>79.94</td>
+                  <td><strong>1.91×</strong></td>
+                  <td>418.9</td>
+                  <td>840.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">NECTR-light</th>
+                  <td>196.65</td>
+                  <td>139.14</td>
+                  <td><strong>1.41×</strong></td>
+                  <td>7843.7</td>
+                  <td>7997.5</td>
+                </tr>
+                <tr>
+                  <th scope="row">NECTR-UNet</th>
+                  <td>377.74</td>
+                  <td>295.93</td>
+                  <td><strong>1.28×</strong></td>
+                  <td>7775.8</td>
+                  <td>9407.2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
         <p class="fine">
           Source: <a href="https://github.com/trishitmg/neural_shift_cuda#benchmarks">repository
           README benchmark tables</a>. All six models use B = 8, C = 3, 64 $\times$ 64 images,
@@ -317,12 +279,5 @@
         <a href="#main">Back to top ↑</a>
       </div>
     </footer>
-    <dialog class="lightbox" aria-label="Enlarged project figure">
-      <div class="lightbox-header">
-        <span class="lightbox-title"></span>
-        <button class="button" data-close>Close</button>
-      </div>
-      <img alt="">
-    </dialog>
   </body>
 </html>

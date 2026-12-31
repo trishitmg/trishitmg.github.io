@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../styles.css">
     <script src="../theme.js"></script>
     <script src="../site.js" defer></script>
+    <script src="fields.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -39,21 +40,36 @@
     </header>
     <main class="wrap" id="main">
       <p class="breadcrumbs">
-        <a href="../index.html#research">All research</a> / Area 02
+        <a href="../index.html#research">Research</a> / Lightweight contractive networks
       </p>
       <section class="detail-hero">
         <h1>Lightweight Contractive Networks for Stable Image Reconstruction</h1>
-        <p class="detail-lead">A reconstruction can improve for hundreds of iterations and then deteriorate. We study how a small contractive network can stabilize a pretrained operator, and how a learned regularizer can recover tissue responses in perfusion MRI.</p>
+        <div class="area-intro">
+          <div>
+            <h2>What keeps an iteration stable?</h2>
+            <p>Image quality can peak and then collapse when a pretrained denoiser is applied repeatedly. A contraction offers a predictable trajectory: each update shrinks distances by a factor bounded above by a constant less than one. All starting points lead to the same fixed point.</p>
+            <p>Viscosity methods <a class="cite" href="#ref-1" title="Viscosity Approximation Methods for Fixed-Points Problems">[1]</a> mix a nonexpansive map with a contraction. ViSTA <a class="cite" href="#ref-2" title="Viscosity Stabilized Plug-and-Play Reconstruction">[2]</a> adapted this idea to stabilize reconstruction. Inspired by gradient-step denoisers <a class="cite" href="#ref-3" title="Gradient Step Denoiser for convergent Plug-and-Play">[3]</a> and learned convex regularizers <a class="cite" href="#ref-4" title="A Neural-Network-Based Convex Regularizer for Inverse Problems">[4]</a>, CoSTA <a class="cite" href="#ref-5" title="Stabilizing Deep Reconstruction Operators with Contractive Anchoring">[5]</a> builds a lightweight anchor using a gradient step on a smooth, strongly convex potential. A local stability index guides how much to trust the anchor. The anchor is contractive by design; the pretrained operator need not be.</p>
+            <p>For perfusion MRI, we build on regularization by denoising <a class="cite" href="#ref-6" title="The Little Engine That Could: Regularization by Denoising (RED)">[6]</a>. RED-CCD <a class="cite" href="#ref-7" title="Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution">[7]</a> constructs the denoising residual as a scaled gradient of a strongly convex regularizer. The resulting optimization problem has a unique nonnegative tissue response.</p>
+          </div>
+          <figure class="field" data-field="contractive" hidden>
+            <div class="field-bar">
+              <span class="eyebrow">Contractive iteration</span>
+              <button type="button" data-play>Pause</button>
+            </div>
+            <canvas width="480" height="300" tabindex="0" aria-label="Several paths spiral toward one fixed point. Every step reduces the remaining distance by fourteen percent. Use arrow keys to move." aria-describedby="field-caption"></canvas>
+            <figcaption id="field-caption">Choose a starting point. Each step rotates the displacement from the center and multiplies its length by 0.86. The spiral illustrates a contraction, not a measured reconstruction trajectory.</figcaption>
+          </figure>
+        </div>
       </section>
       <article class="entry" id="costa">
-        <a class="visual costa" href="../projects/costa.html" aria-label="Open CoSTA · ViSTA">
+        <a class="visual costa" href="../projects/costa.html" aria-label="Open CoSTA">
           <img src="../assets/costa/stability.png" alt="Published PSNR curves showing the effect of anchor quality on stabilization">
         </a>
         <div>
-          <p class="eyebrow">CoSTA · ViSTA · ECCV 2026</p>
+          <p class="eyebrow">CoSTA · ECCV 2026</p>
           <h2><a href="../projects/costa.html">Stabilizing Deep Reconstruction Operators with Contractive Anchoring</a></h2>
           <p class="authors">Arghya Sinha · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury</p>
-          <p>ViSTA introduced adaptive contractive averaging. CoSTA learns a lightweight anchor and blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.</p>
+          <p>ViSTA introduced  contractive averaging. CoSTA learns a lightweight anchor and blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.</p>
           <div class="link-row">
             <a class="open" href="../projects/costa.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
             <a class="button primary" href="https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13">ECCV publication</a>
@@ -79,6 +95,32 @@
           </div>
         </div>
       </article>
+      <section class="references" id="references">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">
+            A. Moudafi, “<a href="https://www.sciencedirect.com/science/article/pii/S0022247X99966155">Viscosity Approximation Methods for Fixed-Points Problems</a>,” <em>J. Math. Anal. Appl.</em>, vol. 241, no. 1, pp. 46–55, 2000.
+          </li>
+          <li id="ref-2">
+            A. Sinha, T. Mukherjee, and K. N. Chaudhury, “<a href="https://arxiv.org/abs/2508.01441">Viscosity Stabilized Plug-and-Play Reconstruction</a>,” arXiv:2508.01441, 2025.
+          </li>
+          <li id="ref-3">
+            S. Hurault, A. Leclaire, and N. Papadakis, “<a href="https://openreview.net/forum?id=fPhKeld3Okz">Gradient Step Denoiser for convergent Plug-and-Play</a>,” in <em>Proc. Int. Conf. Learn. Represent. (ICLR)</em>, 2022.
+          </li>
+          <li id="ref-4">
+            A. Goujon, S. Neumayer, P. Bohra, S. Ducotterd, and M. Unser, “<a href="https://ieeexplore.ieee.org/document/10223264">A Neural-Network-Based Convex Regularizer for Inverse Problems</a>,” <em>IEEE Trans. Comput. Imaging</em>, vol. 9, pp. 781–795, 2023.
+          </li>
+          <li id="ref-5">
+            A. Sinha, T. Mukherjee, and K. N. Chaudhury, “<a href="https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13">Stabilizing Deep Reconstruction Operators with Contractive Anchoring</a>,” in <em>Proc. Eur. Conf. Comput. Vis. (ECCV)</em>, 2026, pp. 230–246.
+          </li>
+          <li id="ref-6">
+            Y. Romano, M. Elad, and P. Milanfar, “<a href="https://epubs.siam.org/doi/10.1137/16M1102884">The Little Engine That Could: Regularization by Denoising (RED)</a>,” <em>SIAM J. Imaging Sci.</em>, vol. 10, no. 4, pp. 1804–1844, 2017.
+          </li>
+          <li id="ref-7">
+            D. Nandi, T. Mukherjee, and K. N. Chaudhury, “<a href="https://arxiv.org/abs/2612.47095">Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution</a>,” arXiv:2612.47095, 2026.
+          </li>
+        </ol>
+      </section>
       <div class="related">
         <a href="affinities.html">Affinity-based kernel denoisers →</a>
       </div>

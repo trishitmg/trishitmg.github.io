@@ -34,14 +34,22 @@ This folder is ready to publish as a static GitHub Pages site. No Node, package 
 1. Create a readable HTML file under projects/ from a similar existing page. Update the title, metadata, paper links, equations, image descriptions, citation and related links. Keep the header, breadcrumb and footer elements.
 2. Put the figures in a new folder under assets/. Keep plots in PNG or SVG and link to original PDFs where available.
 3. Copy an entry in the appropriate works list in tools/research.json. The slug must be the project filename without .html. Set the key, title, authors, tag, summary, art, alt and links fields. Image paths start with assets/. Use trusted HTML for the authors field. To add a text-only project, edit the empty-art fallback in figure() in tools/build.py.
-4. Run `python3 tools/build.py` from the portfolio folder. It writes index.html and both research pages. In projects/ it replaces only the shared header, footer and breadcrumb. It leaves the scientific contents intact.
+4. Run `python3 tools/build.py` from the portfolio folder. It writes index.html and both research pages. In projects/ it replaces the shared header, footer, breadcrumb and marked example blocks. It leaves the scientific contents intact.
 5. Review the generated pages locally and commit them along with your data, tools and figures. Direct edits to generated parts will be replaced on the next rebuild.
 
 ## Assets and attribution
 
-The site uses the supplied research figures, diagrams, arXiv wordmark, and CVs. The comparisons display saved results, not live inference. The CUDA figures and table show the supplied benchmarks; the eight-contribution reduction is a conceptual example. Update the table and all three SVG theme versions together when adding measurements.
+The site uses the supplied research figures, diagrams, arXiv wordmark, and CVs. The comparisons display saved results, not live inference. The CUDA figures and table show the supplied benchmarks; the eight-contribution reduction is a conceptual example. Edit the benchmark table in projects/neural-shift-cuda.html to update the paired timing bars. The interactive example computes a serial sum and a parallel tree from the same eight values; edit reduction_demo() in tools/build.py to change the inputs.
 
 The bundled [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2) SVG icons are by Fonticons, Inc. under CC BY 4.0. See [the license](assets/icons/LICENSE.txt). Figures and papers retain their original rights.
+
+## Research area introductions
+
+Edit the introductions, captions and IEEE references in `tools/areas.py`. The numbers in square brackets refer to the order in each area's reference list. Run `python3 tools/build.py` to refresh both pages. Use the optional `home` block in `tools/research.json` for shorter homepage labels, summaries or links.
+
+`research/fields.js` draws the two examples using the current theme. The flower is the 64 × 74 crop from the Two Fields sample. The generator encodes it in `assets/fields/flower.js` so the patch comparison also works when opened locally. The spiral applies a rotation of 0.52 radians and a scale of 0.86 at each step. These illustrate the concepts, not measured model outputs. Tap, use arrow keys, or pause the animation. With reduced motion enabled both start still.
+
+The SAND diagram comes from `edge_pair()` in `tools/build.py`; keep the edges markers on its project page. The build refreshes that diagram and the existing CUDA demo between their respective markers.
 
 ## Customize fonts
 
@@ -49,7 +57,8 @@ Find the typography variables in the first `:root` block of `styles.css`. These 
 
 | Variable | Controls |
 | --- | --- |
-| `--font-body` | Paragraphs, navigation and normal text |
+| `--font-body` | Interface, navigation and fallback text |
+| `--font-project` | Reading text on the homepage, category and project pages (bundled Host Grotesk) |
 | `--font-heading` | Headings on every page; defaults to the body font |
 | `--font-name` | The homepage name; defaults to the heading font |
 | `--mono` | Monospaced labels, project lists, metadata and profile links |
@@ -57,7 +66,7 @@ Find the typography variables in the first `:root` block of `styles.css`. These 
 | `--given-name-weight` | Weight of Trishit (700 by default) |
 | `--family-name-weight` | Weight of Mukherjee (400 by default) |
 
-To try a font installed on your computer, change these variables, for example `--font-name: Georgia, serif;`. Visitors must also have that font installed, otherwise the browser uses the next font in the list. The default remains the Lab typography (Helvetica Neue and system monospace).
+To try a font installed on your computer, change these variables, for example `--font-name: Georgia, serif;`. Visitors must also have that font installed, otherwise the browser uses the next font in the list. Reading text uses Host Grotesk. The headings and controls retain the Lab typography.
 
 ### Host your own fonts (recommended)
 
@@ -76,7 +85,7 @@ Download a licensed web font in WOFF2 format, with both regular and bold weights
 Then replace the corresponding settings inside the existing `:root` block, for example:
 
 ```css
---font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+--font-project: "Inter", var(--font-body);
 --font-heading: var(--font-body);
 --font-name: var(--font-heading);
 --given-name-weight: 700;
@@ -93,7 +102,7 @@ For a quick experiment, put this at the very top of `styles.css`, before `@font-
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
 ```
 
-Set `--font-body: "Manrope", Arial, sans-serif;` in `:root`. You can choose a different heading font by loading that family too, then setting `--font-heading` or `--font-name` independently. This requires internet access to Google Fonts. You can also select a font on https://fonts.google.com/ and copy its CSS import. For production, self-hosting avoids the separate request to Google.
+Set `--font-project: "Manrope", var(--font-body);` in `:root`. You can choose a different heading font by loading that family too, then setting `--font-heading` or `--font-name` independently. This requires internet access to Google Fonts. You can also select a font on https://fonts.google.com/ and copy its CSS import. For production, self-hosting avoids the separate request to Google.
 
 To adjust sizes, search for `.identity h1` (name), `body` (normal text), or `h1`, `h2`, `h3` (headings) in `styles.css`. The mobile rules near the bottom further adjust the name and layout. The portfolio uses `font-synthesis: none`, so pick real weights supported by the font if you want a distinct regular and bold name.
 

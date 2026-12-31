@@ -80,6 +80,15 @@
           "CoSTA arXiv": "https://arxiv.org/abs/2607.23341",
           "ViSTA arXiv": "https://arxiv.org/abs/2508.01441",
           "Code": "https://github.com/trishitmg/costa"
+        },
+        "home": {
+          "key": "CoSTA",
+          "summary": "CoSTA learns a lightweight anchor and adaptively blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.",
+          "links": {
+            "ECCV publication": "https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13",
+            "arXiv": "https://arxiv.org/abs/2607.23341",
+            "Code": "https://github.com/trishitmg/costa"
+          }
         }
       },
       {

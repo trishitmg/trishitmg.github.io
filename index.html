@@ -57,7 +57,7 @@
             <section class="group" id="affinities">
               <h2>
                 <a class="group-link" href="research/affinities.html">
-                  <span class="number">01</span>
+                  <!-- <span class="number">01</span> -->
                   Affinity-based kernel denoisers
                   <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
@@ -86,7 +86,7 @@
             <section class="group" id="contractive">
               <h2>
                 <a class="group-link" href="research/contractive.html">
-                  <span class="number">02</span>
+                  <!-- <span class="number">02</span> -->
                   Lightweight contractive networks
                   <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
@@ -127,7 +127,14 @@
               <span>SAND</span>
             </div>
             <a class="visual sand" href="projects/sand.html" tabindex="-1" aria-hidden="true">
-              <span class="sand-type">Directed affinities.<br>Stable iterations.</span>
+              <span class="edge-pair" role="img" aria-label="Pixel j influences i more strongly than i influences j.">
+                <span class="pixel">j</span>
+                <span class="arrows">
+                  <span>W<sub>ij</sub></span>
+                  <span>W<sub>ji</sub></span>
+                </span>
+                <span class="pixel">i</span>
+              </span>
             </a>
             <h2>Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction</h2>
             <p>Can two pixels give each other different weights? SAND learns directed affinities and uses spectral analysis to establish when reconstruction with a fixed reference converges linearly.</p>
@@ -158,53 +165,13 @@
               <span>Software</span>
               <span>neural_shift_cuda</span>
             </div>
-            <div class="reduction" data-reduction>
-              <svg class="tree-graphic" viewBox="0 0 400 240" role="img" aria-label="Eight contributions reduced to four partial sums">
-                <g class="tree-layer reached">
-                  <circle cx="46" cy="29" r="7"/>
-                  <circle cx="90" cy="29" r="7"/>
-                  <circle cx="134" cy="29" r="7"/>
-                  <circle cx="178" cy="29" r="7"/>
-                  <circle cx="222" cy="29" r="7"/>
-                  <circle cx="266" cy="29" r="7"/>
-                  <circle cx="310" cy="29" r="7"/>
-                  <circle cx="354" cy="29" r="7"/>
-                </g>
-                <g class="tree-layer reached">
-                  <path d="M46 29 L68 87"/>
-                  <path d="M90 29 L68 87"/>
-                  <path d="M134 29 L156 87"/>
-                  <path d="M178 29 L156 87"/>
-                  <path d="M222 29 L244 87"/>
-                  <path d="M266 29 L244 87"/>
-                  <path d="M310 29 L332 87"/>
-                  <path d="M354 29 L332 87"/>
-                  <circle cx="68" cy="87" r="7"/>
-                  <circle cx="156" cy="87" r="7"/>
-                  <circle cx="244" cy="87" r="7"/>
-                  <circle cx="332" cy="87" r="7"/>
-                </g>
-                <g class="tree-layer">
-                  <path d="M68 87 L112 145"/>
-                  <path d="M156 87 L112 145"/>
-                  <path d="M244 87 L288 145"/>
-                  <path d="M332 87 L288 145"/>
-                  <circle cx="112" cy="145" r="7"/>
-                  <circle cx="288" cy="145" r="7"/>
-                </g>
-                <g class="tree-layer">
-                  <path d="M112 145 L200 203"/>
-                  <path d="M288 145 L200 203"/>
-                  <circle cx="200" cy="203" r="12"/>
-                </g>
-              </svg>
-              <div class="rounds" role="group" aria-label="Parallel reduction stage">
-                <button type="button" class="button" aria-pressed="false">8 lanes</button>
-                <button type="button" class="button" aria-pressed="true">4 sums</button>
-                <button type="button" class="button" aria-pressed="false">2 sums</button>
-                <button type="button" class="button" aria-pressed="false">1 sum</button>
+            <div class="cuda-demo" data-reduction data-values="3 1 4 2 5 3 2 4">
+              <div class="cuda-controls" hidden>
+                <button type="button" class="button primary" data-run>Run both</button>
+                <button type="button" class="button" data-step>Step</button>
               </div>
-              <p class="tree-note" aria-live="polite">Four pairs add simultaneously. Each pair combines two contributions into one partial sum, leaving four.</p>
+              <p class="cuda-status" role="status">Eight contributions. The serial loop takes seven additions in sequence; the parallel tree takes three rounds.</p>
+              <div class="cuda-plots" aria-hidden="true"></div>
             </div>
             <h2>neural_shift_cuda</h2>
             <p>CUDA lanes gather and combine shifted pixel values in parallel. A tree reduction replaces the serial sum for SAND, SSD and NECTR, with PyTorch autograd support.</p>
@@ -227,7 +194,6 @@
               <a class="open" href="projects/costa.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
               <a class="button primary" href="https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13">ECCV publication</a>
               <a class="button arxiv" href="https://arxiv.org/abs/2607.23341"><img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a>
-              <!-- <a class="button arxiv" href="https://arxiv.org/abs/2508.01441">ViSTA <img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a> -->
               <a class="button" href="https://github.com/trishitmg/costa"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
             </div>
           </article>

@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="../styles.css">
     <script src="../theme.js"></script>
     <script src="../site.js" defer></script>
+    <script src="../assets/fields/flower.js" defer></script>
+    <script src="fields.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -39,11 +41,26 @@
     </header>
     <main class="wrap" id="main">
       <p class="breadcrumbs">
-        <a href="../index.html#research">All research</a> / Area 01
+        <a href="../index.html#research">Research</a> / Affinity-based kernel denoisers
       </p>
       <section class="detail-hero">
         <h1>Trainable Affinity-based Kernel Denoisers for Convergent Image Reconstruction</h1>
-        <p class="detail-lead">How should a pixel weigh its neighbors? We learn those weights from a reference image and study when repeated denoising and data fitting converge. The same weighted sums also motivate our work on parallel GPU computation.</p>
+        <div class="area-intro">
+          <div>
+            <h2>Which neighbors should a pixel trust?</h2>
+            <p>Averaging nearby pixels reduces noise but can blur edges. An affinity tells us how much one pixel should contribute to another. We learn these weights from a reference image so that similar patches can share information across a region without averaging blindly across its boundary.</p>
+            <p>Can repeated denoising and data fitting converge? For fixed symmetric linear denoisers, Athalye et al. <a class="cite" href="#ref-1" title="On the Contractivity of Plug-and-Play Operators">[1]</a> identified conditions that make the full plug-and-play update contractive. Sinha et al. <a class="cite" href="#ref-2" title="Linear Convergence of Plug-and-Play Algorithms with Kernel Denoisers">[2]</a> extended the analysis to a class of nonsymmetric kernels using scaled updates and a weighted norm.</p>
+            <p>NECTR <a class="cite" href="#ref-3" title="Trainable Nonexpansive Denoisers for Contractive Image Reconstruction">[3]</a> adaptively learns these affinities aggregates them into kernels; uses row normalization in training and a symmetric stochastic operator for reconstruction. SSD <a class="cite" href="#ref-4" title="Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction">[4]</a> enforces symmetry and unit row sums in both stages using an shared feature extractor and an efficient attention-based affinity predictor. SAND <a class="cite" href="#ref-5" title="Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction">[5]</a> removes the need for symmetry - allowing the weights of two directions to differ and bounds both row and column sums by one.</p>
+          </div>
+          <figure class="field" data-field="affinities" hidden>
+            <div class="field-bar">
+              <span class="eyebrow">Patch similarity</span>
+              <button type="button" data-play>Pause</button>
+            </div>
+            <canvas width="480" height="300" tabindex="0" aria-label="A flower with a movable 11 by 11 window. Patches like the one at the center take on the accent color. Use arrow keys to move." aria-describedby="field-caption"></canvas>
+            <figcaption id="field-caption">Move or tap to compare 3 × 3 patches in an 11 × 11 window. Stronger color means a closer match to the outlined center. This example uses pixel differences, not a trained network.</figcaption>
+          </figure>
+        </div>
       </section>
       <article class="entry" id="ssd">
         <a class="visual ssd" href="../projects/ssd.html" aria-label="Open SSD">
@@ -63,7 +80,14 @@
       </article>
       <article class="entry" id="sand">
         <a class="visual sand" href="../projects/sand.html" aria-label="Open SAND">
-          <span class="sand-type">Directed affinities.<br>Stable iterations.</span>
+          <span class="edge-pair" role="img" aria-label="Pixel j influences i more strongly than i influences j.">
+            <span class="pixel">j</span>
+            <span class="arrows">
+              <span>W<sub>ij</sub></span>
+              <span>W<sub>ji</sub></span>
+            </span>
+            <span class="pixel">i</span>
+          </span>
         </a>
         <div>
           <p class="eyebrow">SAND · In progress</p>
@@ -95,45 +119,12 @@
       </article>
       <article class="entry" id="neural-shift-cuda">
         <a class="visual neural-shift-cuda" href="../projects/neural-shift-cuda.html" aria-label="Open neural_shift_cuda">
-          <svg class="tree-graphic" viewBox="0 0 400 240" role="img" aria-label="Eight contributions reduced to four partial sums">
-        <g class="tree-layer reached">
-          <circle cx="46" cy="29" r="7"/>
-          <circle cx="90" cy="29" r="7"/>
-          <circle cx="134" cy="29" r="7"/>
-          <circle cx="178" cy="29" r="7"/>
-          <circle cx="222" cy="29" r="7"/>
-          <circle cx="266" cy="29" r="7"/>
-          <circle cx="310" cy="29" r="7"/>
-          <circle cx="354" cy="29" r="7"/>
-        </g>
-        <g class="tree-layer reached">
-          <path d="M46 29 L68 87"/>
-          <path d="M90 29 L68 87"/>
-          <path d="M134 29 L156 87"/>
-          <path d="M178 29 L156 87"/>
-          <path d="M222 29 L244 87"/>
-          <path d="M266 29 L244 87"/>
-          <path d="M310 29 L332 87"/>
-          <path d="M354 29 L332 87"/>
-          <circle cx="68" cy="87" r="7"/>
-          <circle cx="156" cy="87" r="7"/>
-          <circle cx="244" cy="87" r="7"/>
-          <circle cx="332" cy="87" r="7"/>
-        </g>
-        <g class="tree-layer">
-          <path d="M68 87 L112 145"/>
-          <path d="M156 87 L112 145"/>
-          <path d="M244 87 L288 145"/>
-          <path d="M332 87 L288 145"/>
-          <circle cx="112" cy="145" r="7"/>
-          <circle cx="288" cy="145" r="7"/>
-        </g>
-        <g class="tree-layer">
-          <path d="M112 145 L200 203"/>
-          <path d="M288 145 L200 203"/>
-          <circle cx="200" cy="203" r="12"/>
-        </g>
-      </svg>
+          <span class="cuda-thumbnail" aria-hidden="true">
+            <span>Serial <b>7 steps</b></span>
+            <i></i>
+            <span>Parallel <b>3 rounds</b></span>
+            <i></i>
+          </span>
         </a>
         <div>
           <p class="eyebrow">neural_shift_cuda · Software</p>
@@ -146,6 +137,26 @@
           </div>
         </div>
       </article>
+      <section class="references" id="references">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">
+            C. D. Athalye, K. N. Chaudhury, and B. Kumar, “<a href="https://doi.org/10.1109/LSP.2023.3323248">On the Contractivity of Plug-and-Play Operators</a>,” <em>IEEE Signal Process. Lett.</em>, vol. 30, pp. 1447–1451, 2023. See also C. D. Athalye and K. N. Chaudhury, <a href="https://doi.org/10.1109/LSP.2023.3341388">correction</a>, <em>ibid.</em>, vol. 30, p. 1817, 2023.
+          </li>
+          <li id="ref-2">
+            A. Sinha, B. Kumar, C. D. Athalye, and K. N. Chaudhury, “<a href="https://doi.org/10.1109/TSP.2025.3573044">Linear Convergence of Plug-and-Play Algorithms with Kernel Denoisers</a>,” <em>IEEE Trans. Signal Process.</em>, vol. 73, pp. 2646–2659, 2025.
+          </li>
+          <li id="ref-3">
+            A. Sinha, A. Banerjee, T. Mukherjee, and K. N. Chaudhury, “<a href="https://proceedings.mlr.press/v306/sinha26a.html">Trainable Nonexpansive Denoisers for Contractive Image Reconstruction</a>,” in <em>Proc. 43rd Int. Conf. Mach. Learn. (ICML)</em>, ser. Proc. Mach. Learn. Res., vol. 306, 2026, pp. 113736–113749.
+          </li>
+          <li id="ref-4">
+            T. Mukherjee, A. Sinha, and K. N. Chaudhury, “<a href="https://arxiv.org/abs/2612.45010">Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction</a>,” arXiv:2612.45010, 2026.
+          </li>
+          <li id="ref-5">
+            T. Mukherjee, D. Banerjee, and K. N. Chaudhury, “<a href="../projects/sand.html">Beyond symmetry: Stochastic affinity neural denoisers for convergent image reconstruction</a>,” manuscript in preparation.
+          </li>
+        </ol>
+      </section>
       <div class="related">
         <a href="contractive.html">Lightweight contractive networks →</a>
       </div>

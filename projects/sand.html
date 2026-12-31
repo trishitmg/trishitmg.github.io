@@ -85,6 +85,23 @@
           <div>
             <p class="eyebrow" style="margin-bottom:18px">Motivation</p>
             <h2>Learn directed affinities.<br>Control stability.</h2>
+            <figure class="sand-diagram">
+              <!-- edges:start -->
+              <span class="edge-pair" role="img" aria-label="Pixel j influences i more strongly than i influences j.">
+                <span class="pixel">j</span>
+                <span class="arrows">
+                  <span>W<sub>ij</sub></span>
+                  <span>W<sub>ji</sub></span>
+                </span>
+                <span class="pixel">i</span>
+              </span>
+              <!-- edges:end -->
+              <figcaption>
+                In $Wx$, pixel $j$ contributes $W_{ij}x_j$ to pixel $i$.
+                The reverse weight $W_{ji}$ can be smaller, as shown here.
+                Arrow thickness represents relative weight.
+              </figcaption>
+            </figure>
           </div>
           <div>
             <p>
