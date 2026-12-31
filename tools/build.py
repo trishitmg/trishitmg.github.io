@@ -194,7 +194,7 @@ def homepage():
     body = f"""<div class="workbench">
   <div>
     <section class="identity">
-      <h1>Trishit Mukherjee</h1>
+      <h1><span class="given-name">Trishit</span> <span class="family-name">Mukherjee</span></h1>
       <p class="role">Junior Research Fellow · LISA, IISc Bengaluru</p>
       <p>I study how to make image reconstruction with learned denoisers stable and provably convergent.</p>
       <nav class="profiles" aria-label="Academic and social profiles">

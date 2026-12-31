@@ -15,7 +15,7 @@ This folder is ready to publish as a static GitHub Pages site. No Node, package 
 - The homepage combines a compact list and a single live preview. Hover or focus a row to see the preview. Click or tap the name to open the full project directly.
 - The two category headings open research/affinities.html and research/contractive.html. The latter lists CoSTA with ViSTA, then RED-CCD. ViSTA links to its own preprint, with no separate project page.
 - Each project links back to its research category. The CUDA page keeps the #aggregation, #asymmetric, #symmetric, #parallel-reduction and #benchmarks anchors.
-- The color button cycles white → sepia → dark. Sound is enabled by default after the browser allows audio playback. Use the speaker to mute it. The browser stores both preferences. Reduced-motion mode skips the circular reveal.
+- The color button cycles white → sepia → dark. Sound is enabled by default and is attempted on first hover; any allowed gesture unlocks it if autoplay is blocked. Use the speaker to mute it. The browser stores both preferences. Reduced-motion mode skips the circular reveal.
 
 ## Edit the site
 
@@ -42,3 +42,63 @@ This folder is ready to publish as a static GitHub Pages site. No Node, package 
 The site uses the supplied research figures, diagrams, arXiv wordmark, and CVs. The comparisons display saved results, not live inference. The CUDA figures and table show the supplied benchmarks; the eight-contribution reduction is a conceptual example. Update the table and all three SVG theme versions together when adding measurements.
 
 The bundled [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2) SVG icons are by Fonticons, Inc. under CC BY 4.0. See [the license](assets/icons/LICENSE.txt). Figures and papers retain their original rights.
+
+## Customize fonts
+
+Find the typography variables in the first `:root` block of `styles.css`. These are the central settings for the site:
+
+| Variable | Controls |
+| --- | --- |
+| `--font-body` | Paragraphs, navigation and normal text |
+| `--font-heading` | Headings on every page; defaults to the body font |
+| `--font-name` | The homepage name; defaults to the heading font |
+| `--mono` | Monospaced labels, project lists, metadata and profile links |
+| `--font-logo` | Font used in the TM monogram |
+| `--given-name-weight` | Weight of Trishit (700 by default) |
+| `--family-name-weight` | Weight of Mukherjee (400 by default) |
+
+To try a font installed on your computer, change these variables, for example `--font-name: Georgia, serif;`. Visitors must also have that font installed, otherwise the browser uses the next font in the list. The default remains the Lab typography (Helvetica Neue and system monospace).
+
+### Host your own fonts (recommended)
+
+Download a licensed web font in WOFF2 format, with both regular and bold weights, or one variable font containing both. Put it in `assets/fonts/` in the repository. Add the following at the **very top** of `styles.css`, before the existing `:root` block. This example assumes a variable font named `inter-variable.woff2` (supply your own file):
+
+```css
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/inter-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+```
+
+Then replace the corresponding settings inside the existing `:root` block, for example:
+
+```css
+--font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+--font-heading: var(--font-body);
+--font-name: var(--font-heading);
+--given-name-weight: 700;
+--family-name-weight: 400;
+```
+
+For static font files, use two `@font-face` rules with the same family name, respective `src` paths, and `font-weight: 400` and `font-weight: 700` (plus any additional styles and weights you actually use). WOFF2 is compact and well supported. Font URLs in CSS are relative to `styles.css`, so the same settings work on all project pages. No JavaScript or HTML changes are needed. Commit the font files with the stylesheet and keep any required license notice.
+
+### Use Google Fonts instead
+
+For a quick experiment, put this at the very top of `styles.css`, before `@font-face` or any other CSS rules:
+
+```css
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+```
+
+Set `--font-body: "Manrope", Arial, sans-serif;` in `:root`. You can choose a different heading font by loading that family too, then setting `--font-heading` or `--font-name` independently. This requires internet access to Google Fonts. You can also select a font on https://fonts.google.com/ and copy its CSS import. For production, self-hosting avoids the separate request to Google.
+
+To adjust sizes, search for `.identity h1` (name), `body` (normal text), or `h1`, `h2`, `h3` (headings) in `styles.css`. The mobile rules near the bottom further adjust the name and layout. The portfolio uses `font-synthesis: none`, so pick real weights supported by the font if you want a distinct regular and bold name.
+
+## Theme control and audio
+
+The compact theme button cycles light (sun) → sepia (book) → dark (moon), using the same Font Awesome icon style as the rest of the site. The circular page reveal remains; browsers without View Transition support use the same control with an immediate palette change. Reduced-motion settings disable animation.
+
+`theme.js` tries sound on the first hover, unlocks audio on any allowed mouse, touch or keyboard gesture, and plays short sounds on interactive controls. First-time visitors may need to click or tap anywhere before sound is audible: browsers can block audio before user activation, even with sound enabled by default. The speaker button remains a persistent mute preference. To allow hover sound from the first visit, the visitor must permit autoplay for the site in their browser (when supported). See https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay.

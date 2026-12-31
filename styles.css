@@ -22,15 +22,17 @@
   --code-ink: #dce6f6;
   --label-bg: rgba(15, 29, 53, 0.92);
   --backdrop: rgba(8, 15, 28, 0.8);
+  /* Typography: change these variables to try another font across the site. */
+  --font-body: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-body);
+  --font-name: var(--font-heading);
   --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-logo: Georgia, serif;
+  --given-name-weight: 700;
+  --family-name-weight: 400;
   --max: 1120px;
   color-scheme: light;
-  font-family:
-    "Helvetica Neue", Helvetica, Arial,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  font-family: var(--font-body);
   color: var(--ink);
   background: var(--paper);
   font-synthesis: none;
@@ -138,7 +140,7 @@ h3 {
 }
 h1,
 h2 {
-  font-family: inherit;
+  font-family: var(--font-heading);
   letter-spacing: -0.035em;
 }
 h1 {
@@ -208,7 +210,7 @@ p + p {
   color: var(--logo-ink);
   display: grid;
   place-items: center;
-  font-family: Georgia, serif;
+  font-family: var(--font-logo);
   font-size: 18px;
 }
 .nav {
@@ -566,7 +568,7 @@ figcaption {
   overflow-x: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   margin-top: 25px;
 }
 .copy-row {
@@ -706,7 +708,7 @@ figcaption {
 }
 .monogram {
   border-radius: 50%;
-  font: bold 19px/1 Georgia, serif;
+  font: bold 19px/1 var(--font-logo);
   letter-spacing: -1.6px;
   background: var(--ink);
   color: var(--paper);
@@ -732,7 +734,14 @@ figcaption {
   font-size: 16px;
   cursor: pointer;
 }
-.preferences [data-theme-toggle] { border-color: var(--line); }
+/* Compact theme control, matching the adjacent sound button. */
+.preferences [data-theme-toggle] {
+  border-color: var(--line);
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.preferences [data-theme-toggle] .fa { transition: transform .22s ease; }
+.preferences [data-theme-toggle]:hover .fa { transform: rotate(12deg); }
+.preferences [data-theme-toggle]:active .fa { transform: scale(.86); }
 .preferences button:hover { background: var(--wash); color: var(--blue); }
 .preferences [aria-pressed="false"] { color: var(--muted); }
 .eyebrow, .meta, .number {
@@ -742,7 +751,7 @@ figcaption {
   color: var(--blue);
   text-transform: uppercase;
 }
-h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--font-heading); text-wrap: balance; overflow-wrap: anywhere; }
 h1 { letter-spacing: -.045em; font-weight: 550; line-height: 1.08; }
 h3 { letter-spacing: -.025em; }
 p { text-wrap: pretty; }
@@ -778,7 +787,9 @@ p { text-wrap: pretty; }
   gap: 6%;
 }
 .identity { margin-bottom: 35px; }
-.identity h1 { font-size: clamp(2rem, 3.8vw, 3.2rem); }
+.identity h1 { font-family: var(--font-name); font-size: clamp(2rem, 3.8vw, 3.2rem); }
+.identity .given-name { font-weight: var(--given-name-weight); }
+.identity .family-name { font-weight: var(--family-name-weight); }
 .identity p { margin-top: 13px; max-width: 51ch; }
 .role { color: var(--blue); }
 .profiles { gap: 8px 17px; flex-wrap: wrap; margin-top: 17px; }
