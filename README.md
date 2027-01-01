@@ -12,7 +12,8 @@ This folder is ready to publish as a static GitHub Pages site. No Node, package 
 
 ## Navigation
 
-- The homepage combines a compact list and a single live preview. Hover or focus a row to see the preview. Click or tap the name to open the full project directly.
+- The homepage shows previews in three ways. From 900px up, a card sits beside the list: hover or focus a row to change it, and click to open the project (on a touch screen the first tap changes the card, the second opens the project). Below 900px, tapping a row opens its preview in place, and "View project" opens the page. In a narrow window with a mouse, the card follows the pointer.
+- Every project page uses the same template: title block, key figure, then sections, with an "On this page" list that is generated from the section headings.
 - The two category headings open research/affinities.html and research/contractive.html. The latter lists CoSTA with ViSTA, then RED-CCD. ViSTA links to its own preprint, with no separate project page.
 - Each project links back to its research category. The CUDA page keeps the #aggregation, #asymmetric, #symmetric, #parallel-reduction and #benchmarks anchors.
 - The color button cycles white → sepia → dark. Sound is enabled by default and is attempted on first hover; any allowed gesture unlocks it if autoplay is blocked. Use the speaker to mute it. The browser stores both preferences. Reduced-motion mode skips the circular reveal.
@@ -31,11 +32,22 @@ This folder is ready to publish as a static GitHub Pages site. No Node, package 
 
 ### Add a project
 
-1. Create a readable HTML file under projects/ from a similar existing page. Update the title, metadata, paper links, equations, image descriptions, citation and related links. Keep the header, breadcrumb and footer elements.
+1. Create a readable HTML file under projects/ from a similar existing page (see "Project page template" below). Update the title, metadata, paper links, equations, image descriptions, citation and related links. Keep the header, breadcrumb and footer elements.
 2. Put the figures in a new folder under assets/. Keep plots in PNG or SVG and link to original PDFs where available.
 3. Copy an entry in the appropriate works list in tools/research.json. The slug must be the project filename without .html. Set the key, title, authors, tag, summary, art, alt and links fields. Image paths start with assets/. Use trusted HTML for the authors field. To add a text-only project, edit the empty-art fallback in figure() in tools/build.py.
 4. Run `python3 tools/build.py` from the portfolio folder. It writes index.html and both research pages. In projects/ it replaces the shared header, footer, breadcrumb and marked example blocks. It leaves the scientific contents intact.
 5. Review the generated pages locally and commit them along with your data, tools and figures. Direct edits to generated parts will be replaced on the next rebuild.
+
+### Project page template
+
+Inside `<main class="wrap paper">`, in this order:
+
+1. The breadcrumb and the `contents:start` / `contents:end` markers. The build fills both.
+2. `section.detail-hero`: eyebrow, title, authors, affiliation, one-sentence summary, external links.
+3. `figure.key-figure`: the one figure that explains the paper.
+4. One `<section class="part" id="...">` per topic. Start it with a plain `<h2>` and, if you like, a one-line `<p class="claim">`. Each section needs an `id`; the build adds it to the "On this page" list.
+
+Inside a section: `div.formula` for display equations, `figure.wide-figure` for figures, `.pair` or `.trio` for figures side by side, `ul.keypoints` for short findings, and `details.fold` for longer derivations. Folded parts open on click and when printing. Equations that are too wide for a phone shrink to fit, then scroll if they still do not.
 
 ## Assets and attribution
 
@@ -57,16 +69,15 @@ Find the typography variables in the first `:root` block of `styles.css`. These 
 
 | Variable | Controls |
 | --- | --- |
-| `--font-body` | Interface, navigation and fallback text |
-| `--font-project` | Reading text on the homepage, category and project pages (bundled Host Grotesk) |
+| `--font-body` | All text and controls (bundled Host Grotesk) |
 | `--font-heading` | Headings on every page; defaults to the body font |
 | `--font-name` | The homepage name; defaults to the heading font |
-| `--mono` | Monospaced labels, project lists, metadata and profile links |
+| `--mono` | Project names, venues, breadcrumbs, code and timings (bundled Geist Mono) |
 | `--font-logo` | Font used in the TM monogram |
 | `--given-name-weight` | Weight of Trishit (700 by default) |
 | `--family-name-weight` | Weight of Mukherjee (400 by default) |
 
-To try a font installed on your computer, change these variables, for example `--font-name: Georgia, serif;`. Visitors must also have that font installed, otherwise the browser uses the next font in the list. Reading text uses Host Grotesk. The headings and controls retain the Lab typography.
+To try a font installed on your computer, change these variables, for example `--font-name: Georgia, serif;`. Visitors must also have that font installed, otherwise the browser uses the next font in the list.
 
 ### Host your own fonts (recommended)
 
@@ -85,7 +96,7 @@ Download a licensed web font in WOFF2 format, with both regular and bold weights
 Then replace the corresponding settings inside the existing `:root` block, for example:
 
 ```css
---font-project: "Inter", var(--font-body);
+--font-body: "Inter", sans-serif;
 --font-heading: var(--font-body);
 --font-name: var(--font-heading);
 --given-name-weight: 700;
@@ -102,7 +113,7 @@ For a quick experiment, put this at the very top of `styles.css`, before `@font-
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
 ```
 
-Set `--font-project: "Manrope", var(--font-body);` in `:root`. You can choose a different heading font by loading that family too, then setting `--font-heading` or `--font-name` independently. This requires internet access to Google Fonts. You can also select a font on https://fonts.google.com/ and copy its CSS import. For production, self-hosting avoids the separate request to Google.
+Set `--font-body: "Manrope", sans-serif;` in `:root`. You can choose a different heading font by loading that family too, then setting `--font-heading` or `--font-name` independently. This requires internet access to Google Fonts. You can also select a font on https://fonts.google.com/ and copy its CSS import. For production, self-hosting avoids the separate request to Google.
 
 To adjust sizes, search for `.identity h1` (name), `body` (normal text), or `h1`, `h2`, `h3` (headings) in `styles.css`. The mobile rules near the bottom further adjust the name and layout. The portfolio uses `font-synthesis: none`, so pick real weights supported by the font if you want a distinct regular and bold name.
 

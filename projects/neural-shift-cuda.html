@@ -57,33 +57,42 @@
         </nav>
       </div>
     </header>
-    <main id="main" class="wrap">
+    <main id="main" class="wrap paper">
       <p class="breadcrumbs">
         <a href="../index.html#research">Research</a> /
         <a href="../research/affinities.html">Affinity-based kernel denoisers</a> /
         neural_shift_cuda
       </p>
+      <!-- contents:start -->
+      <nav class="contents" aria-label="On this page">
+        <button type="button" aria-expanded="false">On this page</button>
+        <ol>
+          <li><a href="#aggregation">Interactive example · Eight contributions</a></li>
+          <li><a href="#lanes">What does a lane accumulate?</a></li>
+          <li><a href="#benchmarks">Reported benchmarks</a></li>
+          <li><a href="#implementation">Implementation</a></li>
+        </ol>
+      </nav>
+      <!-- contents:end -->
       <!-- EDIT: software project title, role, and links -->
       <section class="detail-hero">
         <p class="eyebrow">Research software · C++ / CUDA / PyTorch</p>
         <h1>neural_<wbr>shift_<wbr>cuda</h1>
         <p class="authors"><strong>Trishit Mukherjee</strong> · Lead developer</p>
+        <p class="detail-lead">
+          Parallelize the kernel aggregation behind learned affinity denoisers, from gathering shifted
+          pixels to reducing their weighted contributions.
+        </p>
         <div class="link-row">
           <a class="button primary" href="https://github.com/trishitmg/neural_shift_cuda"><i class="fa fa-github" aria-hidden="true"></i> Source code
           </a>
           <!-- <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#install"><i class="fa fa-github" aria-hidden="true"></i> Installation
           </a> -->
-          <a class="button" href="#parallel-reduction">Parallel reduction</a>
-          <a class="button" href="#benchmarks">Benchmarks</a>
         </div>
-        <p class="detail-lead">
-          Parallelize the kernel aggregation behind learned affinity denoisers, from gathering shifted
-          pixels to reducing their weighted contributions.
-        </p>
       </section>
-      <section class="section reduction-layout" id="aggregation" aria-label="Parallel kernel aggregation">
+      <section class="part" id="aggregation">
         <div id="parallel-reduction">
-          <h2 class="eyebrow">Interactive example · Eight contributions</h2>
+          <h2>Interactive example · Eight contributions</h2>
           <!-- reduction:start -->
           <div class="cuda-demo" data-reduction data-values="3 1 4 2 5 3 2 4">
             <div class="cuda-controls" hidden>
@@ -95,35 +104,35 @@
           </div>
           <!-- reduction:end -->
         </div>
-        <div class="reduction-copy">
-          <div>
-            <h2>Gather the shifts</h2>
+        <ul class="keypoints">
+          <li>
+            <h3>Gather the shifts</h3>
             <p>
               For each output pixel, gather neighboring values and validity masks together.
               Predict weights in batches, reusing the feature maps for attention models.
             </p>
-          </div>
-          <div>
-            <h2>Distribute the work</h2>
+          </li>
+          <li>
+            <h3>Distribute the work</h3>
             <p>
               SAND assigns independent weights to each direction. SSD and NECTR use inverse
               pairs, so a lane can account for both directions. Each lane multiplies pixel
               values by their weights and accumulates the terms it owns.
             </p>
-          </div>
-          <div>
-            <h2>Reduce in parallel</h2>
+          </li>
+          <li>
+            <h3>Reduce in parallel</h3>
             <p>
               Pairs of lanes add their partial sums simultaneously. The same tree can
               accumulate weight masses alongside weighted pixel values. Eight contributions
               still require seven additions, but the longest chain drops from seven to three.
               For $J$ partial sums, the depth is $O(\log J)$ and the total work is $O(J)$.
             </p>
-          </div>
-        </div>
+          </li>
+        </ul>
         <a class="open" href="#benchmarks">See all benchmarks <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
       </section>
-      <section class="section">
+      <section class="part" id="lanes">
         <h2>What does a lane accumulate?</h2>
         <p class="detail-lead">For an image $\boldsymbol{x}$ and reference $\boldsymbol{z}$, let $\boldsymbol{\omega}(\boldsymbol{z})$ collect the weight maps $\boldsymbol{\omega}_\pi(\boldsymbol{z})$. The shift $P_\pi$ moves pixels and $P_\pi^{\mathsf{T}}$ reverses the shift. $\odot$ denotes pointwise multiplication. Each channel is processed independently.</p>
         <article id="asymmetric" class="aggregation">
@@ -144,13 +153,11 @@
         </article>
       </section>
       <!-- EDIT: reported benchmark data. The comparison bars read their values from the table below. -->
-      <section class="section" id="benchmarks" style="border-top:1px solid var(--line)">
-        <div class="section-heading">
-          <h2>Reported benchmarks</h2>
-          <p>
-            Sum of median forward and backward times, excluding the optimizer step. Lower time is better.
-          </p>
-        </div>
+      <section class="part" id="benchmarks">
+        <h2>Reported benchmarks</h2>
+        <p>
+          Sum of median forward and backward times, excluding the optimizer step. Lower time is better.
+        </p>
         <div class="cuda-bench" data-bench hidden>
           <div class="cuda-key">
             <span>Serial PyTorch loop</span>
@@ -239,31 +246,25 @@
           model and workload.
         </p>
       </section>
-      <section class="section">
-        <div class="detail-grid">
-          <div>
-            <p class="eyebrow" style="margin-bottom:18px">Implementation</p>
-            <h2>GPU kernels with<br>PyTorch integration.</h2>
-          </div>
-          <div>
-            <p>
-              The operators provide autograd support for image and weight inputs, with
-              pure-PyTorch reference implementations for CPU execution and equivalence checks.
-              Supported patches connect the kernels to NECTR, DSG-SSD, Metro-SSD and SAND.
-            </p>
-            <p>
-              The current implementation also includes promoted accumulation dtypes, 64-bit
-              indexing, and an optional max-shifted normalized aggregation path for positive
-              weights or logits. These support reliable evaluation of the same normalized weighted
-              average.
-            </p>
-            <div class="link-row">
-              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#use"><i class="fa fa-github" aria-hidden="true"></i> Integration examples
-              </a>
-              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#test"><i class="fa fa-github" aria-hidden="true"></i> Tests &amp; reproduction
-              </a>
-            </div>
-          </div>
+      <section class="part" id="implementation">
+        <h2>Implementation</h2>
+        <p class="claim">GPU kernels with PyTorch integration.</p>
+        <p>
+          The operators provide autograd support for image and weight inputs, with
+          pure-PyTorch reference implementations for CPU execution and equivalence checks.
+          Supported patches connect the kernels to NECTR, DSG-SSD, Metro-SSD and SAND.
+        </p>
+        <p>
+          The current implementation also includes promoted accumulation dtypes, 64-bit
+          indexing, and an optional max-shifted normalized aggregation path for positive
+          weights or logits. These support reliable evaluation of the same normalized weighted
+          average.
+        </p>
+        <div class="link-row">
+          <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#use"><i class="fa fa-github" aria-hidden="true"></i> Integration examples
+          </a>
+          <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#test"><i class="fa fa-github" aria-hidden="true"></i> Tests &amp; reproduction
+          </a>
         </div>
         <div class="related">
           <a href="../index.html#research">All research</a>

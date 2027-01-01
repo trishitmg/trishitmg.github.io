@@ -6,7 +6,7 @@ areas = {
         'paragraphs': [
             'Averaging nearby pixels reduces noise but can blur edges. An affinity tells us how much one pixel should contribute to another. We learn these weights from a reference image so that similar patches can share information across a region without averaging blindly across its boundary.',
             'Can repeated denoising and data fitting converge? For fixed symmetric linear denoisers, Athalye et al. [1] identified conditions that make the full plug-and-play update contractive. Sinha et al. [2] extended the analysis to a class of nonsymmetric kernels using scaled updates and a weighted norm.',
-            'NECTR [3] adaptively learns these affinities aggregates them into kernels; uses row normalization in training and a symmetric stochastic operator for reconstruction. SSD [4] enforces symmetry and unit row sums in both stages using an shared feature extractor and an efficient attention-based affinity predictor. SAND [5] removes the need for symmetry - allowing the weights of two directions to differ and bounds both row and column sums by one.',
+            'NECTR [3] adaptively learns these affinities, aggregates them into kernels, and uses row normalization in training and a symmetric stochastic operator for reconstruction. SSD [4] enforces symmetry and unit row sums in both stages using a shared feature extractor and an efficient attention-based affinity predictor. SAND [5] removes the need for symmetry - allowing the weights of two directions to differ and bounds both row and column sums by one.',
         ],
         'label': 'Patch similarity',
         'alt': 'A flower with a movable 11 by 11 window. Patches like the one at the center take on the accent color.',

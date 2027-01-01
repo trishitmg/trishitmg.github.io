@@ -23,54 +23,6 @@
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <!-- RED-CCD-specific layout; shared colors and typography come from styles.css. -->
-    <style>
-      .red-ccd-section {
-        border-top: 1px solid var(--line);
-      }
-      .red-ccd-section .detail-grid > div,
-      .red-ccd-section .keypoints > li,
-      .red-ccd-section .showcase > * {
-        min-width: 0;
-      }
-      .red-ccd-section .formula {
-        overflow-x: auto;
-        font-size: 1rem;
-        margin: 18px 0 24px;
-        padding: 14px 18px;
-      }
-      .red-ccd-explanation {
-        color: var(--muted);
-        margin-top: 18px;
-      }
-      .red-ccd-pair {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        gap: 16px;
-        margin-top: 28px;
-      }
-      .red-ccd-figure {
-        padding: 12px;
-        margin: 0;
-      }
-      .red-ccd-figure img {
-        display: block;
-        width: 100%;
-        height: auto;
-        max-height: none;
-      }
-      .red-ccd-figure figcaption {
-        margin-top: 12px;
-      }
-      .red-ccd-section .showcase {
-        margin-top: 28px;
-      }
-      @media (max-width: 760px) {
-        .red-ccd-pair {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -96,12 +48,25 @@
         </nav>
       </div>
     </header>
-    <main class="wrap" id="main">
+    <main class="wrap paper" id="main">
       <p class="breadcrumbs">
         <a href="../index.html#research">Research</a> /
         <a href="../research/contractive.html">Lightweight contractive networks</a> /
         RED-CCD
       </p>
+      <!-- contents:start -->
+      <nav class="contents" aria-label="On this page">
+        <button type="button" aria-expanded="false">On this page</button>
+        <ol>
+          <li><a href="#motivation">Inverse problem</a></li>
+          <li><a href="#method">Denoiser-driven regularization</a></li>
+          <li><a href="#reconstruction">Reconstruction &amp; theory</a></li>
+          <li><a href="#results">Experimental validation</a></li>
+          <li><a href="#generalization">Forward-model generalization</a></li>
+          <li><a href="#related">Related research</a></li>
+        </ol>
+      </nav>
+      <!-- contents:end -->
       <section class="detail-hero">
         <p class="eyebrow">RED-CCD · Perfusion MRI</p>
         <h1>Trained Spatiotemporal Regularization for Perfusion MRI Deconvolution</h1>
@@ -118,58 +83,55 @@
           <a class="button arxiv" href="https://arxiv.org/abs/2612.47095" aria-label="Read on arXiv">
             <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
           </a>
-          <a class="button primary" href="#method">Methodology</a>
-          <a class="button" href="#reconstruction">Reconstruction &amp; theory</a>
-          <a class="button" href="#results">Results</a>
-          <a class="button" href="#generalization">AIF generalization</a>
           <a class="button" href="https://github.com/Debarghya1986/ISBI_2027_Perfusion"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
         </div>
       </section>
-      <section class="section red-ccd-section" id="motivation">
-        <div class="detail-grid">
-          <div>
-            <p class="eyebrow" style="margin-bottom:18px">Inverse problem</p>
-            <h2>Recover the tissue<br>impulse response.</h2>
-          </div>
-          <div>
-            <p>
-              In dynamic susceptibility contrast (DSC) MRI, cerebral perfusion parameters are
-              estimated from the tissue impulse response. At voxel $r$, the measured tissue
-              concentration $c_r(t)$ is the temporal convolution of the arterial input function
-              (AIF) $a(t)$ and the unknown response $h_r(t)$, with noise $n_r(t)$:
-            </p>
-            <div class="formula" aria-label="Indicator-dilution forward model">
-              \[
-              c_r(t)=\int_0^t a(\tau)h_r(t-\tau)\,\mathrm d\tau+n_r(t),\qquad 
-              \boldsymbol c=\mathbf A\boldsymbol h+\boldsymbol n.
-              \]
-            </div>
-            <p>
-              After discretization, $\mathbf A$ applies the known AIF convolution independently
-              at each voxel. Small singular values make the deconvolution ill-conditioned.
-              Voxelwise inversion cannot exploit the spatial relationships between neighboring
-              tissue responses, while end-to-end reconstruction networks can be sensitive to
-              changes in the AIF.
-            </p>
-            <p>
-              RED-CCD keeps $\mathbf A$ explicit and learns a prior on the tissue responses
-              themselves, so the same trained model can be used with different AIFs.
-            </p>
-          </div>
+      <figure class="key-figure beside">
+        <a class="figure-link" href="../assets/red-ccd/perfusion_maps.pdf" target="_blank" rel="noopener" aria-label="Open perfusion maps PDF">
+          <img src="../assets/red-ccd/perfusion_maps.png" alt="Ground truth, RED-CCD and oSVD cerebral blood flow, cerebral blood volume and mean transit time maps, with lesion outlines and relative errors" width="1225" height="1242">
+        </a>
+        <figcaption>
+          <!-- <strong>Figure 2.</strong>  -->
+          Perfusion maps from a representative synthetic test case.
+          RED-CCD closely matches the ground truth, while oSVD underestimates CBF and
+          overestimates MTT. Color scales are shared within each row.
+        </figcaption>
+      </figure>
+      <section class="part" id="motivation">
+        <h2>Inverse problem</h2>
+        <p class="claim">Recover the tissue impulse response.</p>
+        <p>
+          In dynamic susceptibility contrast (DSC) MRI, cerebral perfusion parameters are
+          estimated from the tissue impulse response. At voxel $r$, the measured tissue
+          concentration $c_r(t)$ is the temporal convolution of the arterial input function
+          (AIF) $a(t)$ and the unknown response $h_r(t)$, with noise $n_r(t)$:
+        </p>
+        <div class="formula" aria-label="Indicator-dilution forward model">
+          \[
+          c_r(t)=\int_0^t a(\tau)h_r(t-\tau)\,\mathrm d\tau+n_r(t),\qquad
+          \boldsymbol c=\mathbf A\boldsymbol h+\boldsymbol n.
+          \]
         </div>
+        <p>
+          After discretization, $\mathbf A$ applies the known AIF convolution independently
+          at each voxel. Small singular values make the deconvolution ill-conditioned.
+          Voxelwise inversion cannot exploit the spatial relationships between neighboring
+          tissue responses, while end-to-end reconstruction networks can be sensitive to
+          changes in the AIF.
+        </p>
+        <p>
+          RED-CCD keeps $\mathbf A$ explicit and learns a prior on the tissue responses
+          themselves, so the same trained model can be used with different AIFs.
+        </p>
       </section>
-      <section class="section red-ccd-section" id="method">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow" style="margin-bottom:16px">Denoiser-driven regularization</p>
-            <h2>Learn a prior with<br>controlled curvature.</h2>
-          </div>
-          <p>
-            Construct the denoiser from the gradient of a smooth, strongly convex regularizer.
-            The resulting residual provides an explicit optimization objective.
-          </p>
-        </div>
-        <p class="red-ccd-explanation">
+      <section class="part" id="method">
+        <h2>Denoiser-driven regularization</h2>
+        <p class="claim">Learn a prior with controlled curvature.</p>
+        <p>
+          Construct the denoiser from the gradient of a smooth, strongly convex regularizer.
+          The resulting residual provides an explicit optimization objective.
+        </p>
+        <p>
           Let $\mathbf W$ be a trainable spatiotemporal convolutional operator,
           $\boldsymbol\nu(\sigma)$ a learned positive diagonal operator, and $\boldsymbol\phi$ a
           componentwise antiderivative of a trainable spline $\boldsymbol\psi$. With
@@ -178,112 +140,108 @@
         <div class="formula" aria-label="Strongly convex regularizer">
           \[g(\boldsymbol h)=\left\langle\boldsymbol e,\boldsymbol\nu(\sigma)^{-2}\boldsymbol\phi\!\left(\boldsymbol\nu(\sigma)\mathbf W\boldsymbol h\right)\right\rangle+\frac{\tau}{2}\|\boldsymbol h\|_2^2, \qquad \nabla g(\boldsymbol h)=\mathbf W^\top\boldsymbol\nu(\sigma)^{-1}\boldsymbol\psi\!\left(\boldsymbol\nu(\sigma)\mathbf W\boldsymbol h\right)+\tau\boldsymbol h.\]
         </div>
-        <ul class="keypoints">
-          <li>
-            <h3>Spatiotemporal filtering</h3>
-            <p>
-              Three $3\times3\times3$ convolutional stages operate along $(x,y,t)$ on
-              single-slice time series, with channel widths
-              $1\rightarrow4\rightarrow8\rightarrow64$.
-            </p>
-            <div class="formula" aria-label="Nonexpansive convolution">
-              \[\|\mathbf W\|_2\leqslant1.\]
-            </div>
-          </li>
-          <li>
-            <h3>Adaptive spline responses</h3>
-            <p>
-              Continuous piecewise-linear splines $\boldsymbol\psi$ have slopes constrained to $[0,1]$.
-              Adaptive noise-level scaling by $\boldsymbol\nu(\sigma)$ using unbounded scaling splines $\boldsymbol s$.
-            </p>
-            <div class="formula" aria-label="Spline slope bounds">
-              \[
-              0\leqslant \boldsymbol \psi' \leqslant1, \qquad 
-              \boldsymbol\nu(\sigma) = \frac{\exp^{\boldsymbol s(\sigma)}}{\sigma}
-              \]
-            </div>
-          </li>
-          <li>
-            <h3>Strong convexity</h3>
-            <p>
-              The positive quadratic term gives strong convexity. The convolution and
-              spline constraints bound the Lipschitz constant of the gradient.
-            </p>
-            <div class="formula" aria-label="Regularizer curvature bounds">
-              \[\mu_g=\tau,\qquad L_g=1+\tau.\]
-            </div>
-          </li>
-        </ul>
-        <p class="red-ccd-explanation">
+        <details class="fold">
+          <summary>Details: filters, splines and curvature bounds</summary>
+          <div>
+            <ul class="keypoints">
+              <li>
+                <h3>Spatiotemporal filtering</h3>
+                <p>
+                  Three $3\times3\times3$ convolutional stages operate along $(x,y,t)$ on
+                  single-slice time series, with channel widths
+                  $1\rightarrow4\rightarrow8\rightarrow64$.
+                </p>
+                <div class="formula" aria-label="Nonexpansive convolution">
+                  \[\|\mathbf W\|_2\leqslant1.\]
+                </div>
+              </li>
+              <li>
+                <h3>Adaptive spline responses</h3>
+                <p>
+                  Continuous piecewise-linear splines $\boldsymbol\psi$ have slopes constrained to $[0,1]$.
+                  Adaptive noise-level scaling by $\boldsymbol\nu(\sigma)$ using unbounded scaling splines $\boldsymbol s$.
+                </p>
+                <div class="formula" aria-label="Spline slope bounds">
+                  \[
+                  0\leqslant \boldsymbol \psi' \leqslant1, \qquad
+                  \boldsymbol\nu(\sigma) = \frac{\exp^{\boldsymbol s(\sigma)}}{\sigma}
+                  \]
+                </div>
+              </li>
+              <li>
+                <h3>Strong convexity</h3>
+                <p>
+                  The positive quadratic term gives strong convexity. The convolution and
+                  spline constraints bound the Lipschitz constant of the gradient.
+                </p>
+                <div class="formula" aria-label="Regularizer curvature bounds">
+                  \[\mu_g=\tau,\qquad L_g=1+\tau.\]
+                </div>
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <p>
           The denoiser is parameterized as a gradient step:
         </p>
         <div class="formula" aria-label="CCD denoiser and residual">
           \[\mathcal D_\sigma(\boldsymbol h)=\boldsymbol h-\gamma\nabla g(\boldsymbol h),\qquad\gamma=(1+2\tau)^{-1}.\]
         </div>
-        <p class="red-ccd-explanation">
+        <p>
           Train $\mathbf W$, $\boldsymbol\psi$, $\boldsymbol\nu$ and $\tau$ using mean squared error on clean tissue-response volumes and their Gaussian-corrupted counterparts, with noise levels drawn uniformly from $[0,25/255]$. The AIF-based forward operator is absent from this denoising training procedure.
         </p>
       </section>
-      <section class="section red-ccd-section" id="reconstruction">
-        <div class="detail-grid">
-          <div>
-            <p class="eyebrow" style="margin-bottom:18px">Reconstruction &amp; theory</p>
-            <h2>Enforce nonnegativity.<br>Guarantee convergence.</h2>
-          </div>
-          <div>
-            <p>
-              The tissue responses are constrained to the nonnegative orthant
-              $\mathcal C=\{\boldsymbol h:\boldsymbol h\geq0\}$. With
-              $\lambda&gt;0$, the reconstruction problem is
-            </p>
-            <div class="formula" aria-label="Constrained RED optimization">
-              \[
-              \arg\min_{\boldsymbol h}\ F(\boldsymbol h)+\iota_{\mathcal C}(\boldsymbol h),\qquad F=f+\lambda\gamma g,\qquad
-              f(\boldsymbol h)=\frac12\|\mathbf A\boldsymbol h-\boldsymbol c\|_2^2.\]
-            </div>
-            <p>
-              Forward-backward splitting uses the data gradient
-              $\nabla f(\boldsymbol h)=\mathbf A^{\!\mathsf T}(\mathbf A\boldsymbol h-\boldsymbol c)$
-              and the learned denoising residual:
-            </p>
-            <div class="formula" aria-label="RED-CCD projected gradient descent">
-              \[\boldsymbol h_{k+1}=\mathcal P_{\mathcal C}\!\left(\boldsymbol h_k-\alpha\big[\nabla f(\boldsymbol h_k)+\lambda\big(\boldsymbol h_k-\mathcal D_\sigma(\boldsymbol h_k)\big)\big]\right).\]
-            </div>
-            <p>
-              The projection $\mathcal P_{\mathcal C}$ clips negative entries to zero.
-              The smooth part $F$ is $\mu$-strongly convex and $L$-smooth, where
-            </p>
-            <div class="formula" aria-label="Strong convexity and smoothness of the objective">
-              \[\mu=\lambda\gamma\tau,\qquad L=\|\mathbf A\|_2^2+\lambda\gamma(1+\tau).\]
-            </div>
-            <p>
-              Therefore the constrained objective has a unique minimizer
-              $\boldsymbol h^\star$. For the step-size bound
-            </p>
-            <div class="formula" aria-label="Step-size condition for linear convergence">
-              \[0&lt;\alpha\leqslant\frac{2}{\|\mathbf A\|_2^2+\lambda},\]
-            </div>
-            <p>
-              the gradient step is contractive, and composing it with the nonexpansive
-              projection preserves contractivity. The unique minimizer is a fixed point;
-              the contraction mapping theorem guarantees global linear convergence.
-              This guarantee also applies when the AIF convolution is ill-conditioned.
-            </p>
-          </div>
+      <section class="part" id="reconstruction">
+        <h2>Reconstruction &amp; theory</h2>
+        <p class="claim">Enforce nonnegativity. Guarantee convergence.</p>
+        <p>
+          The tissue responses are constrained to the nonnegative orthant
+          $\mathcal C=\{\boldsymbol h:\boldsymbol h\geq0\}$. With
+          $\lambda&gt;0$, the reconstruction problem is
+        </p>
+        <div class="formula" aria-label="Constrained RED optimization">
+          \[
+          \arg\min_{\boldsymbol h}\ F(\boldsymbol h)+\iota_{\mathcal C}(\boldsymbol h),\qquad F=f+\lambda\gamma g,\qquad
+          f(\boldsymbol h)=\frac12\|\mathbf A\boldsymbol h-\boldsymbol c\|_2^2.\]
         </div>
+        <p>
+          Forward-backward splitting uses the data gradient
+          $\nabla f(\boldsymbol h)=\mathbf A^{\!\mathsf T}(\mathbf A\boldsymbol h-\boldsymbol c)$
+          and the learned denoising residual:
+        </p>
+        <div class="formula" aria-label="RED-CCD projected gradient descent">
+          \[\boldsymbol h_{k+1}=\mathcal P_{\mathcal C}\!\left(\boldsymbol h_k-\alpha\big[\nabla f(\boldsymbol h_k)+\lambda\big(\boldsymbol h_k-\mathcal D_\sigma(\boldsymbol h_k)\big)\big]\right).\]
+        </div>
+        <p>
+          The projection $\mathcal P_{\mathcal C}$ clips negative entries to zero.
+          The smooth part $F$ is $\mu$-strongly convex and $L$-smooth, where
+        </p>
+        <div class="formula" aria-label="Strong convexity and smoothness of the objective">
+          \[\mu=\lambda\gamma\tau,\qquad L=\|\mathbf A\|_2^2+\lambda\gamma(1+\tau).\]
+        </div>
+        <p>
+          Therefore the constrained objective has a unique minimizer
+          $\boldsymbol h^\star$. For the step-size bound
+        </p>
+        <div class="formula" aria-label="Step-size condition for linear convergence">
+          \[0&lt;\alpha\leqslant\frac{2}{\|\mathbf A\|_2^2+\lambda},\]
+        </div>
+        <p>
+          the gradient step is contractive, and composing it with the nonexpansive
+          projection preserves contractivity. The unique minimizer is a fixed point;
+          the contraction mapping theorem guarantees global linear convergence.
+          This guarantee also applies when the AIF convolution is ill-conditioned.
+        </p>
       </section>
-      <section class="section red-ccd-section" id="results">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow" style="margin-bottom:16px">Experimental validation</p>
-            <h2>Accurate tissue responses<br>and perfusion maps.</h2>
-          </div>
-          <p>
-            Experiments use held-out synthetic DSC-MRI data, with gray matter, white matter,
-            and simulated ischemic lesions. Both bi-exponential and pharmacokinetic response
-            families are evaluated.
-          </p>
-        </div>
+      <section class="part" id="results">
+        <h2>Experimental validation</h2>
+        <p class="claim">Accurate tissue responses and perfusion maps.</p>
+        <p>
+          Experiments use held-out synthetic DSC-MRI data, with gray matter, white matter,
+          and simulated ischemic lesions. Both bi-exponential and pharmacokinetic response
+          families are evaluated.
+        </p>
         <ul class="keypoints">
           <li>
             <h3>512 / 128 / 120</h3>
@@ -298,72 +256,53 @@
             <p>Mean tissue-response NRMSE for RED-CCD under the nominal AIF, for bi-exponential and pharmacokinetic responses respectively.</p>
           </li>
         </ul>
-        <div class="red-ccd-pair">
-          <figure class="wide-figure red-ccd-figure">
+        <div class="pair">
+          <figure class="wide-figure">
             <a class="figure-link" href="../assets/red-ccd/tissue_responses.pdf" target="_blank" rel="noopener" aria-label="Open tissue-response comparisons PDF">
               <img src="../assets/red-ccd/red_bm4d.png" alt="Tissue-response curves: ground truth, RED-CCD and RED-BM4D for bi-exponential and pharmacokinetic responses" width="3290" height="1295" loading="lazy">
             </a>
             <figcaption>RED-CCD versus RED-BM4D. The learned regularizer reduces oscillations in the recovered responses.</figcaption>
           </figure>
-          <figure class="wide-figure red-ccd-figure">
+          <figure class="wide-figure">
             <a class="figure-link" href="../assets/red-ccd/tissue_responses.pdf" target="_blank" rel="noopener" aria-label="Open tissue-response comparisons PDF">
               <img src="../assets/red-ccd/frindel_st.png" alt="Tissue-response curves: ground truth, RED-CCD and Frindel-ST for bi-exponential and pharmacokinetic responses" width="3290" height="1295" loading="lazy">
             </a>
             <figcaption>RED-CCD versus Frindel-ST. </figcaption>
           </figure>
         </div>
-        <div class="showcase">
-          <figure class="wide-figure red-ccd-figure">
-            <a class="figure-link" href="../assets/red-ccd/perfusion_maps.pdf" target="_blank" rel="noopener" aria-label="Open perfusion maps PDF">
-              <img src="../assets/red-ccd/perfusion_maps.png" alt="Ground truth, RED-CCD and oSVD cerebral blood flow, cerebral blood volume and mean transit time maps, with lesion outlines and relative errors" width="1225" height="1242" loading="lazy">
-            </a>
-            <figcaption>
-              <!-- <strong>Figure 2.</strong>  -->
-              Perfusion maps from a representative synthetic test case.
-              RED-CCD closely matches the ground truth, while oSVD underestimates CBF and
-              overestimates MTT. Color scales are shared within each row.
-            </figcaption>
-          </figure>
-          <div>
-            <h2>From responses to<br>perfusion parameters.</h2>
-            <p class="red-ccd-explanation">
-              At voxel $r$, cerebral blood flow (CBF), cerebral blood volume (CBV), and mean
-              transit time (MTT) are derived from the nonnegative reconstructed response
-              $\widehat h_r^+(t)$:
-            </p>
-            <div class="formula" aria-label="Perfusion parameter estimates">
-              \[\mathrm{CBF}_r=60\max_t\widehat h_r^+(t).\]
-              \[\mathrm{CBV}_r=\int_0^T\widehat h_r^+(t)\,\mathrm dt.\]
-              \[\mathrm{MTT}_r=60\,\frac{\mathrm{CBV}_r}{\mathrm{CBF}_r}.\]
-            </div>
-            <p class="red-ccd-explanation">
-              In the nominal-AIF comparison with RED-TV, RED-BM4D, Frindel-ST, oSVD and PINN,
-              RED-CCD achieves the lowest CBF, CBV, MTT and tissue-response errors for
-              both response families.
-            </p>
-          </div>
+        <h3>From responses to perfusion parameters.</h3>
+        <p>
+          At voxel $r$, cerebral blood flow (CBF), cerebral blood volume (CBV), and mean
+          transit time (MTT) are derived from the nonnegative reconstructed response
+          $\widehat h_r^+(t)$:
+        </p>
+        <div class="formula" aria-label="Perfusion parameter estimates">
+          \[\mathrm{CBF}_r=60\max_t\widehat h_r^+(t).\]
+          \[\mathrm{CBV}_r=\int_0^T\widehat h_r^+(t)\,\mathrm dt.\]
+          \[\mathrm{MTT}_r=60\,\frac{\mathrm{CBV}_r}{\mathrm{CBF}_r}.\]
         </div>
+        <p>
+          In the nominal-AIF comparison with RED-TV, RED-BM4D, Frindel-ST, oSVD and PINN,
+          RED-CCD achieves the lowest CBF, CBV, MTT and tissue-response errors for
+          both response families.
+        </p>
       </section>
-      <section class="section red-ccd-section" id="generalization">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow" style="margin-bottom:16px">Forward-model generalization</p>
-            <h2>Change the AIF.<br>Keep the learned prior.</h2>
-          </div>
-          <p>
-            Test three gamma-variate AIFs (nominal, delayed and broad) by regenerating the
-            measurements with the corresponding forward operator. Ground-truth responses
-            and MR-signal noise realizations are held fixed.
-          </p>
-        </div>
-        <div class="red-ccd-pair">
-          <figure class="wide-figure red-ccd-figure">
+      <section class="part" id="generalization">
+        <h2>Forward-model generalization</h2>
+        <p class="claim">Change the AIF. Keep the learned prior.</p>
+        <p>
+          Test three gamma-variate AIFs (nominal, delayed and broad) by regenerating the
+          measurements with the corresponding forward operator. Ground-truth responses
+          and MR-signal noise realizations are held fixed.
+        </p>
+        <div class="pair">
+          <figure class="wide-figure">
             <a class="figure-link" href="../assets/red-ccd/tissue_responses.pdf" target="_blank" rel="noopener" aria-label="Open nominal and broad AIF comparisons PDF">
               <img src="../assets/red-ccd/nominal_aif.png" alt="RED-CCD and SPINNED-style tissue-response curves under the nominal AIF for both response families" width="3290" height="1295" loading="lazy">
             </a>
             <figcaption>Nominal AIF. The SPINNED-style network trained on this AIF has lower mean tissue-response NRMSE.</figcaption>
           </figure>
-          <figure class="wide-figure red-ccd-figure">
+          <figure class="wide-figure">
             <a class="figure-link" href="../assets/red-ccd/tissue_responses.pdf" target="_blank" rel="noopener" aria-label="Open nominal and broad AIF comparisons PDF">
               <img src="../assets/red-ccd/broad_aif.png" alt="Under a broad AIF, SPINNED-style reconstructions exhibit pronounced oscillations while RED-CCD follows the ground-truth tissue responses more closely" width="3290" height="1295" loading="lazy">
             </a>
@@ -384,7 +323,7 @@
             <p>RED-CCD NRMSE: <strong>0.158</strong><br>SPINNED-style: 0.579</p>
           </li>
         </ul>
-        <p class="red-ccd-explanation">
+        <p>
           These mean tissue-response errors are from the AIF generalization experiment.
           RED-CCD keeps its learned regularizer and regularization parameters fixed at $(\lambda,\sigma)=(1.6,1/255)$, with no retraining or parameter retuning.
           Reconstruction uses the corresponding forward model and its operator-dependent step size.
@@ -393,9 +332,9 @@
           The study evaluates synthetic data. Validation on real DSC-MRI acquisitions remains future work.
         </p>
       </section>
-      <section class="section red-ccd-section" id="related">
+      <section class="part" id="related">
         <h2>Related research</h2>
-        <p class="red-ccd-explanation">
+        <p>
           RED-CCD extends the theme of learning priors with mathematical guarantees to
           perfusion deconvolution, complementing the reconstruction work on contractive
           anchoring and structured denoisers.

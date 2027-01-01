@@ -1,7 +1,6 @@
 // Both fields use the same logical drawing area, including on narrow screens.
-(() => {
-  const figure = document.querySelector('[data-field]');
-  if (!figure) return;
+// A research page holds one field; the homepage preview holds both.
+document.querySelectorAll('[data-field]').forEach(figure => {
   const canvas = figure.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -234,4 +233,4 @@
   };
   // A data URL also permits pixel reads in a local file:// preview.
   photo.src = window.fieldPhoto;
-})();
+});

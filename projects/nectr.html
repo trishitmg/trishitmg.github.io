@@ -57,12 +57,24 @@
         </nav>
       </div>
     </header>
-    <main id="main" class="wrap">
+    <main id="main" class="wrap paper">
       <p class="breadcrumbs">
         <a href="../index.html#research">Research</a> /
         <a href="../research/affinities.html">Affinity-based kernel denoisers</a> /
         NECTR
       </p>
+      <!-- contents:start -->
+      <nav class="contents" aria-label="On this page">
+        <button type="button" aria-expanded="false">On this page</button>
+        <ol>
+          <li><a href="#idea">The idea</a></li>
+          <li><a href="#denoising">Denoising showcase</a></li>
+          <li><a href="#results">Reconstruction results</a></li>
+          <li><a href="#software">Related software</a></li>
+          <li><a href="#citation">Citation</a></li>
+        </ol>
+      </nav>
+      <!-- contents:end -->
       <!-- EDIT: project title, authors, and publication links -->
       <section class="detail-hero">
         <p class="eyebrow">NECTR · ICML 2026</p>
@@ -71,6 +83,10 @@
           Arghya Sinha · Aditya Banerjee · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury
         </p>
         <p class="affiliation">Indian Institute of Science, Bengaluru</p>
+        <p class="detail-lead">
+          Use a neural network to learn where to aggregate, and a structurally controlled linear
+          operator to perform the aggregation.
+        </p>
         <div class="link-row">
           <a class="button primary" href="https://openreview.net/forum?id=Z6j8S5LWmL">ICML publication</a>
           <a class="button arxiv" href="https://arxiv.org/abs/2607.23347" aria-label="Read on arXiv">
@@ -79,12 +95,8 @@
           <a class="button" href="https://github.com/arghyasinha/nectr"><i class="fa fa-github" aria-hidden="true"></i> Code &amp; notebook</a>
           <a class="button" href="#citation">BibTeX</a>
         </div>
-        <p class="detail-lead">
-          Use a neural network to learn where to aggregate, and a structurally controlled linear
-          operator to perform the aggregation.
-        </p>
       </section>
-      <figure class="wide-figure">
+      <figure class="key-figure">
         <button
           class="figure-link"
           data-enlarge="NECTR · learned similarity weights"
@@ -99,46 +111,48 @@
         </figcaption>
       </figure>
       <!-- EDIT: scientific description -->
-      <section class="section">
-        <div class="detail-grid">
+      <section class="part" id="idea">
+        <h2>The idea</h2>
+        <p class="claim">Learn similarities. Control the operator.</p>
+        <p>
+          Expressive pretrained denoisers can produce strong reconstructions, but repeated
+          application need not converge. Constraining an entire neural network can limit its
+          denoising power.
+        </p>
+        <p>
+          NECTR separates weight prediction from image aggregation. A neural network with learned parameters \(\theta\) predicts positive, spatially varying weight maps \(\omega_\pi(\xi)\) from a reference image \(\xi\) and its permuted variants \(P_\pi\,\xi\):
+        </p>
+        <div class="formula" aria-label="Neural weight predictor">
+        \[
+        \omega_\pi(\xi) = \mathcal{N}_\theta(\xi,P_\pi\,\xi).
+        \]
+        </div>
+        <p>
+          For cyclic shifts, \(P_\pi\) is a shift operator and \(\mathcal I_+\) selects
+          one representative per nonidentity inverse pair. The identity is counted once;
+          inverse contributions reuse the predicted weights. A radius-\(R\) window without
+          nonidentity self-inverse shifts needs \(J=2R^2+2R+1\) weight maps rather than
+          \((2R+1)^2\). Here \(\odot\) and \(\oslash\) denote elementwise multiplication
+          and division.
+        </p>
+        <div class="formula" aria-label="Inverse-pair kernel aggregation">
+          \[
+          \begin{aligned}
+          \mathcal K(x;\xi) = \omega_{\mathrm{id}}(\xi)\odot x + \sum_{\pi\in\mathcal I_+} \bigl(\omega_\pi(\xi) &amp;\odot(P_\pi\,x) + P_\pi^{\top}(\omega_\pi(\xi)\odot x)\bigr), \\ \\
+          \mathcal D(x;\xi) = \mathcal K(x;\xi)\oslash\delta(\xi), \qquad &amp; \quad \delta(\xi) = \mathcal K(\boldsymbol{e};\xi).
+          \end{aligned}
+          \]
+        </div>
+        <p>
+          With \(\theta\) and \(\xi\) fixed, the denoising operator is linear in the reconstruction variable.
+          Inverse-consistent weights make the unnormalized kernel symmetric, but the
+          row-normalized operator \(\mathcal D\) need not be symmetric.
+        </p>
+        <details class="fold">
+          <summary>Details: symmetrizing the operator</summary>
           <div>
-            <p class="eyebrow" style="margin-bottom:18px">The idea</p>
-            <h2>Learn similarities.<br>Control the operator.</h2>
-          </div>
-          <div>
             <p>
-              Expressive pretrained denoisers can produce strong reconstructions, but repeated
-              application need not converge. Constraining an entire neural network can limit its
-              denoising power.
-            </p>
-            <p>
-              NECTR separates weight prediction from image aggregation. A neural network with learned parameters \(\theta\) predicts positive, spatially varying weight maps \(\omega_\pi(\xi)\) from a reference image \(\xi\) and its permuted variants \(P_\pi\,\xi\): 
-              <div class="formula" aria-label="Neural weight predictor">
-              \[
-              \omega_\pi(\xi) = \mathcal{N}_\theta(\xi,P_\pi\,\xi). 
-              \]
-              </div>
-            </p>
-            <p>
-              For cyclic shifts, \(P_\pi\) is a shift operator and \(\mathcal I_+\) selects
-              one representative per nonidentity inverse pair. The identity is counted once;
-              inverse contributions reuse the predicted weights. A radius-\(R\) window without
-              nonidentity self-inverse shifts needs \(J=2R^2+2R+1\) weight maps rather than
-              \((2R+1)^2\). Here \(\odot\) and \(\oslash\) denote elementwise multiplication
-              and division.
-            </p>
-            <div class="formula" aria-label="Inverse-pair kernel aggregation">
-              \[
-              \begin{aligned}
-              \mathcal K(x;\xi) = \omega_{\mathrm{id}}(\xi)\odot x + \sum_{\pi\in\mathcal I_+} \bigl(\omega_\pi(\xi) &amp;\odot(P_\pi\,x) + P_\pi^{\top}(\omega_\pi(\xi)\odot x)\bigr), \\ \\
-              \mathcal D(x;\xi) = \mathcal K(x;\xi)\oslash\delta(\xi), \qquad &amp; \quad \delta(\xi) = \mathcal K(\boldsymbol{e};\xi).
-              \end{aligned}
-              \]
-            </div>
-            <p>
-              With \(\theta\) and \(\xi\) fixed, the denoising operator is linear in the reconstruction variable.
-              Inverse-consistent weights make the unnormalized kernel symmetric, but the
-              row-normalized operator \(\mathcal D\) need not be symmetric. For each fixed
+              For each fixed
               reference \(\xi\), NECTR applies the Sreehari et al.’s symmetrization protocol using the
               degree vector \(\delta=\delta(\xi)\). With \(\boldsymbol e\) denoting the
               all-ones vector, first compute
@@ -152,36 +166,39 @@
               restore unit row sums:
             </p>
             <div class="formula" aria-label="Symmetric stochastic denoiser">
-              \[ 
+              \[
               \mathcal D_{\mathrm{sym}}(x;\,\xi)
               =\frac{1}{\|\widehat{\boldsymbol e}\|_\infty}
               \delta^{1/2}\odot\mathcal D\bigl(x\oslash\delta^{1/2};\,\xi\bigr) +
               \left(\boldsymbol e-\frac{\widehat{\boldsymbol e}}{\|\widehat{\boldsymbol e}\|_\infty}\right)\odot x. \]
             </div>
             <p>
-              Square roots and vector divisions are elementwise. The resulting denoiser is
-              nonnegative, symmetric, stochastic, and globally nonexpansive for the fixed
-              reference. The PnP-HQS iteration uses this symmetrized operator:
-            </p>
-            <div class="formula" aria-label="PnP-HQS iteration">
-              \[ 
-              x_{k+1} = {\cal D}_{\rm sym}({\rm prox}_{ρf}(x_k);\ \xi),
-              \quad 
-              \xi=
-              \begin{cases}
-              x_k;\quad k < K \\ 
-              x_K; \quad k \geqslant K
-              \end{cases}
-              \]
-            </div>
-            <p class="fine">
-              The convergence result concerns the symmetrized denoiser with a frozen reference
-              \(\xi\). It assumes positive inverse-consistent weights, an inverse-closed
-              permutation set containing the identity, transitivity, and \(\mathbf{A} \boldsymbol{e} \neq 0\). The
-              short adaptive warm-up precedes the fixed-reference phase.
+              Square roots and vector divisions are elementwise.
             </p>
           </div>
+        </details>
+        <p>
+          The resulting denoiser is
+          nonnegative, symmetric, stochastic, and globally nonexpansive for the fixed
+          reference. The PnP-HQS iteration uses this symmetrized operator:
+        </p>
+        <div class="formula" aria-label="PnP-HQS iteration">
+          \[
+          x_{k+1} = {\cal D}_{\rm sym}({\rm prox}_{ρf}(x_k);\ \xi),
+          \quad
+          \xi=
+          \begin{cases}
+          x_k;\quad k < K \\
+          x_K; \quad k \geqslant K
+          \end{cases}
+          \]
         </div>
+        <p class="fine">
+          The convergence result concerns the symmetrized denoiser with a frozen reference
+          \(\xi\). It assumes positive inverse-consistent weights, an inverse-closed
+          permutation set containing the identity, transitivity, and \(\mathbf{A} \boldsymbol{e} \neq 0\). The
+          short adaptive warm-up precedes the fixed-reference phase.
+        </p>
         <ul class="keypoints">
           <li>
             <h3>Expressive weight prediction</h3>
@@ -207,75 +224,75 @@
         </ul>
       </section>
       <!-- EDIT: comparison images and captions. These are published results, not live inference. -->
-      <section class="section showcase" style="border-top:1px solid var(--line)">
-        <div data-comparison>
-          <div class="comparison" style="aspect-ratio:229/153">
-            <img
-              src="../assets/nectr/restored.png"
-              alt="NECTR denoised image, 26.42 dB"
-              width="229"
-              height="153"
-              loading="lazy"
-            >
-            <div class="overlay">
+      <section class="part" id="denoising">
+        <h2>Denoising showcase</h2>
+        <p class="claim">Noise suppression with learned aggregation.</p>
+        <div class="showcase">
+          <div data-comparison>
+            <div class="comparison" style="aspect-ratio:229/153">
               <img
-                src="../assets/nectr/noisy.png"
-                alt="Noisy input, 14.14 dB"
+                src="../assets/nectr/restored.png"
+                alt="NECTR denoised image, 26.42 dB"
                 width="229"
                 height="153"
                 loading="lazy"
               >
+              <div class="overlay">
+                <img
+                  src="../assets/nectr/noisy.png"
+                  alt="Noisy input, 14.14 dB"
+                  width="229"
+                  height="153"
+                  loading="lazy"
+                >
+              </div>
+              <div class="divider" aria-hidden="true"></div>
+              <div class="comparison-labels">
+                <span>Noisy input</span>
+                <span>NECTR</span>
+              </div>
             </div>
-            <div class="divider" aria-hidden="true"></div>
-            <div class="comparison-labels">
-              <span>Noisy input</span>
-              <span>NECTR</span>
+            <div class="compare-control">
+              <label for="nectr-compare">Compare images</label>
+              <input
+                id="nectr-compare"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Amount of noisy input visible"
+              >
+              <output for="nectr-compare">50%</output>
             </div>
           </div>
-          <div class="compare-control">
-            <label for="nectr-compare">Compare images</label>
-            <input
-              id="nectr-compare"
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              aria-label="Amount of noisy input visible"
-            >
-            <output for="nectr-compare">50%</output>
+          <div>
+            <p>
+              Slide to compare the noisy input and NECTR output from Figure 2. The reported PSNR is
+              14.14 dB for the input and 26.42 dB for NECTR at \(\sigma_n\) = 50/255.
+            </p>
+            <p class="fine">
+              A comparison of saved images from the paper. Full baseline results appear below.
+            </p>
           </div>
         </div>
-        <div>
-          <p class="eyebrow">Denoising showcase</p>
-          <h2 style="margin-top:18px">Noise suppression<br>with learned aggregation.</h2>
-          <p>
-            Slide to compare the noisy input and NECTR output from Figure 2. The reported PSNR is
-            14.14 dB for the input and 26.42 dB for NECTR at \(\sigma_n\) = 50/255.
-          </p>
-          <p class="fine">
-            A comparison of saved images from the paper. Full baseline results appear below.
-          </p>
-        </div>
+        <figure class="wide-figure">
+          <button
+            class="figure-link"
+            data-enlarge="NECTR · full denoising comparison"
+            aria-label="Enlarge denoising comparison"
+          >
+            <img src="../assets/nectr/denoising.png" alt="Noisy: 14.14 dB; NECTR: 26.42 dB; BM3D: 24.78 dB; DRUNet: 27.13 dB" width="956" height="190" loading="lazy">
+          </button>
+          <figcaption>
+            Figure 2: denoising at \(\sigma_n\) = 50/255, including BM3D and DRUNet. The
+            unconstrained DRUNet result is stronger on this example; NECTR’s contribution is
+            structural operator control alongside competitive reconstruction quality.
+          </figcaption>
+        </figure>
       </section>
-      <figure class="wide-figure">
-        <button
-          class="figure-link"
-          data-enlarge="NECTR · full denoising comparison"
-          aria-label="Enlarge denoising comparison"
-        >
-          <img src="../assets/nectr/denoising.png" alt="Noisy: 14.14 dB; NECTR: 26.42 dB; BM3D: 24.78 dB; DRUNet: 27.13 dB" width="956" height="190" loading="lazy">
-        </button>
-        <figcaption>
-          Figure 2: denoising at \(\sigma_n\) = 50/255, including BM3D and DRUNet. The
-          unconstrained DRUNet result is stronger on this example; NECTR’s contribution is
-          structural operator control alongside competitive reconstruction quality.
-        </figcaption>
-      </figure>
-      <section class="section">
-        <div class="section-heading">
-          <h2>Reconstruction results</h2>
-          <p>Deblurring and superresolution with a fixed reference after warm-up.</p>
-        </div>
+      <section class="part" id="results">
+        <h2>Reconstruction results</h2>
+        <p>Deblurring and superresolution with a fixed reference after warm-up.</p>
         <figure class="wide-figure">
           <button
             class="figure-link"
@@ -285,41 +302,35 @@
             <img src="../assets/nectr/deblurring.png" alt="Motion deblurring comparison with clean, CoCo-PGD, IHQS, CoCo-ADMM, NECTR, and observed images" width="956" height="208" loading="lazy">
           </button>
           <figcaption>
-            Figure 3: motion deblurring on “man,” motin blur, noise \(\sigma_n\) = 0.03.
+            Figure 3: motion deblurring on “man,” motion blur, noise \(\sigma_n\) = 0.03.
             NECTR achieves 26.78 dB in this example. See the paper for CBSD10 results across nine
             blur kernels and \(2\times\), \(3\times\), and \(4\times\)
             superresolution.
           </figcaption>
         </figure>
       </section>
-      <section class="section" style="border-top:1px solid var(--line)">
-        <div class="detail-grid">
-          <div>
-            <p class="eyebrow" style="margin-bottom:18px">Related software</p>
-            <h2>Accelerating<br>kernel aggregation.</h2>
-          </div>
-          <div>
-            <p>
-              The shift-dependent aggregation in NECTR is also the target of
-              <a href="neural-shift-cuda.html#symmetric">neural_shift_cuda</a>, my C++/CUDA extension. It
-              gathers shifted inputs, batches weight prediction, and reduces weighted image
-              contributions in parallel.
-            </p>
-            <p>
-              The repository reports full training-step speedups of 1.61\(\times\) and
-              1.33\(\times\) for the original NECTR-Proj and NECTR-UNet models at B = 8, 64
-              \(\times\) 64, R = 5, fp32. The extension preserves the aggregation formula,
-              with reference-equivalence checks within floating-point tolerances.
-            </p>
-            <div class="link-row">
-              <a class="button primary" href="neural-shift-cuda.html#symmetric">CUDA aggregation acceleration project</a>
-              <a class="button" href="https://github.com/trishitmg/neural_shift_cuda"><i class="fa fa-github" aria-hidden="true"></i> Source code
-              </a>
-            </div>
-          </div>
+      <section class="part" id="software">
+        <h2>Related software</h2>
+        <p class="claim">Accelerating kernel aggregation.</p>
+        <p>
+          The shift-dependent aggregation in NECTR is also the target of
+          <a href="neural-shift-cuda.html#symmetric">neural_shift_cuda</a>, my C++/CUDA extension. It
+          gathers shifted inputs, batches weight prediction, and reduces weighted image
+          contributions in parallel.
+        </p>
+        <p>
+          The repository reports training-step speedups of 2.29\(\times\), 1.41\(\times\) and
+          1.28\(\times\) for the NECTR-DRUNet-Attn, NECTR-light and NECTR-UNet models at B = 8, 64
+          \(\times\) 64, R = 5, fp32. The extension preserves the aggregation formula,
+          with reference-equivalence checks within floating-point tolerances.
+        </p>
+        <div class="link-row">
+          <a class="button primary" href="neural-shift-cuda.html#symmetric">CUDA aggregation acceleration project</a>
+          <a class="button" href="https://github.com/trishitmg/neural_shift_cuda"><i class="fa fa-github" aria-hidden="true"></i> Source code
+          </a>
         </div>
       </section>
-      <section class="section" id="citation" style="border-top:1px solid var(--line)">
+      <section class="part" id="citation">
         <h2>Citation</h2>
         <pre class="citation" id="nectr-bibtex">@inproceedings{sinha2026trainable,
   title = {Trainable Nonexpansive Denoisers for Contractive Image Reconstruction},

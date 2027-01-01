@@ -25,23 +25,163 @@ document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener
   catch{status.textContent='Select the citation above and copy it manually.';}
 }));
 
-// Keep previews available when moving from a title to its resources.
+// Homepage previews. Three ways to see one, depending on the room and the pointer:
+// wide screens keep a card beside the list; narrow touch screens open the row in place;
+// narrow windows with a mouse show the card next to the pointer.
 const rows = Array.from(document.querySelectorAll('[data-work]'));
-const previews = document.querySelectorAll('[data-preview]');
-function showWork(row) {
-  if (row.classList.contains('selected')) return;
-  rows.forEach(item => item.classList.toggle('selected', item === row));
-  previews.forEach(panel => { panel.hidden = panel.dataset.preview !== row.dataset.work; });
-  document.dispatchEvent(new CustomEvent('previewchange', {detail: rows.indexOf(row)}));
+const card = document.querySelector('.preview');
+if (rows.length && card) {
+  const wide = matchMedia('(min-width: 900px)');
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const panels = Array.from(card.querySelectorAll('[data-preview]'));
+  const panelFor = row => panels.find(panel => panel.dataset.preview === row.dataset.work);
+  const first = rows.find(row => row.matches('.work-row'));   // area headings are rows too
+  let pointer = 'mouse';   // the last kind of pointer used; some browsers omit it on click
+  let openRow, drawer;
+
+  function select(row) {
+    if (wide.matches) rows.forEach(item => item.classList.toggle('selected', item === row));
+    panels.forEach(panel => { panel.hidden = panel !== panelFor(row); });
+  }
+
+  // --- opening in place
+  function closeRow() {
+    if (!openRow) return;
+    const panel = panelFor(openRow);
+    panel.hidden = true;
+    card.append(panel);
+    drawer.remove();
+    openRow.setAttribute('aria-expanded', 'false');
+    openRow = drawer = undefined;
+  }
+  function toggleRow(row) {
+    const reopen = row !== openRow;
+    const before = row.getBoundingClientRect().top;
+    closeRow();
+    // Closing a row above this one must not move the one being tapped.
+    scrollBy({top: row.getBoundingClientRect().top - before, behavior: 'instant'});
+    if (!reopen) return;
+    const panel = panelFor(row);
+    drawer = makeElement('div', 'drawer');
+    const clip = document.createElement('div');
+    panel.hidden = false;
+    clip.append(panel);
+    drawer.append(clip);
+    (row.closest('h2') || row).after(drawer);
+    row.setAttribute('aria-expanded', 'true');
+    openRow = row;
+    drawer.getBoundingClientRect();
+    drawer.classList.add('is-open');
+  }
+
+  // --- following the pointer
+  let x = 0, y = 0, atX = 0, atY = 0, following = false;
+  function follow() {
+    if (!following) return;
+    const ease = calm.matches ? 1 : .22;
+    atX += (x - atX) * ease;
+    atY += (y - atY) * ease;
+    card.style.translate = atX + 'px ' + atY + 'px';
+    requestAnimationFrame(follow);
+  }
+  function aim(event) {
+    const width = card.offsetWidth, height = card.offsetHeight;
+    x = event.clientX + 26;
+    if (x + width > innerWidth - 12) x = Math.max(12, event.clientX - width - 26);
+    y = Math.min(Math.max(84, event.clientY - height / 2), innerHeight - height - 12);
+    if (!following) { atX = x; atY = y; following = true; card.classList.add('on'); follow(); }
+  }
+  function stopFollowing() { following = false; card.classList.remove('on'); }
+
+  function arrange() {
+    closeRow();
+    stopFollowing();
+    card.style.translate = '';
+    card.classList.toggle('floating', !wide.matches && canHover.matches);
+    rows.forEach(row => {
+      row.classList.remove('selected');
+      if (!wide.matches && !canHover.matches) row.setAttribute('aria-expanded', 'false');
+      else row.removeAttribute('aria-expanded');
+    });
+    select(first);
+  }
+
+  document.addEventListener('pointerdown', event => { pointer = event.pointerType; }, true);
+  document.addEventListener('keydown', () => { pointer = 'keyboard'; }, true);
+  rows.forEach(row => {
+    row.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') select(row);
+    });
+    row.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse' && !wide.matches && canHover.matches) aim(event);
+    });
+    row.addEventListener('focus', () => { if (wide.matches && pointer === 'keyboard') select(row); });
+    row.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const touch = (event.pointerType || pointer) !== 'mouse' && pointer !== 'keyboard';
+      if (wide.matches) {
+        // The first tap shows the card; a second tap opens the project.
+        if (touch && !row.classList.contains('selected')) { event.preventDefault(); select(row); }
+      } else if (row.hasAttribute('aria-expanded')) {
+        event.preventDefault();
+        toggleRow(row);
+      }
+    });
+  });
+  document.getElementById('research').addEventListener('pointerleave', stopFollowing);
+  wide.addEventListener('change', arrange);
+  canHover.addEventListener('change', arrange);
+  arrange();
 }
 
-rows.forEach(row => {
-  row.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') showWork(row);
+// Project pages: contents list, folded derivations and equations that fit the column.
+const contents = document.querySelector('.contents');
+if (contents) {
+  const button = contents.querySelector('button');
+  const links = Array.from(contents.querySelectorAll('a'));
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
   });
-  row.addEventListener('focus', () => showWork(row));
-});
-if (rows.length) showWork(rows[0]);
+  links.forEach(link => link.addEventListener('click', () => button.setAttribute('aria-expanded', 'false')));
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  let queued = false;
+  function mark() {
+    queued = false;
+    let current = sections.findLastIndex?.(section => section.getBoundingClientRect().top < innerHeight * .35) ?? -1;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) current = sections.length - 1;
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, {passive: true});
+  mark();
+}
+
+const formulas = Array.from(document.querySelectorAll('.formula'));
+function fitFormulas() {
+  formulas.forEach(box => {
+    if (!box.clientWidth) return;   // inside a closed fold; fitted when it opens
+    box.classList.remove('scrolls');
+    box.style.fontSize = '';
+    const need = box.scrollWidth, room = box.clientWidth;
+    if (need > room + 1) {
+      box.style.fontSize = Math.max(.74, room / need * .985) + 'em';
+      if (box.scrollWidth > box.clientWidth + 2) box.classList.add('scrolls');
+    }
+  });
+}
+if (formulas.length) {
+  formulas.forEach(box => box.addEventListener('scroll', () => {
+    box.classList.toggle('scrolls', box.scrollLeft + box.clientWidth < box.scrollWidth - 2);
+  }, {passive: true}));
+  addEventListener('load', () => window.MathJax?.startup?.promise?.then(fitFormulas));
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fitFormulas(); } });
+  document.querySelectorAll('.fold').forEach(fold => fold.addEventListener('toggle', fitFormulas));
+  addEventListener('beforeprint', () => document.querySelectorAll('.fold').forEach(fold => { fold.open = true; }));
+}
 
 // Both reductions operate on the same contributions, one dependency level per tick.
 function reductionSteps(values) {

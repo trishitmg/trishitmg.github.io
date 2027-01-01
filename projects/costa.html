@@ -57,12 +57,25 @@
         </nav>
       </div>
     </header>
-    <main id="main" class="wrap">
+    <main id="main" class="wrap paper">
       <p class="breadcrumbs">
         <a href="../index.html#research">Research</a> /
         <a href="../research/contractive.html">Lightweight contractive networks</a> /
         CoSTA
       </p>
+      <!-- contents:start -->
+      <nav class="contents" aria-label="On this page">
+        <button type="button" aria-expanded="false">On this page</button>
+        <ol>
+          <li><a href="#idea">The idea</a></li>
+          <li><a href="#deblurring">Motion Deblurring showcase</a></li>
+          <li><a href="#stability">Stability over iterations</a></li>
+          <li><a href="#superresolution">\(3\times\) Superresolution showcase</a></li>
+          <li><a href="#mri">Knee MRI showcase</a></li>
+          <li><a href="#citation">Citation</a></li>
+        </ol>
+      </nav>
+      <!-- contents:end -->
       <!-- EDIT: project title, authors, and publication links -->
       <section class="detail-hero">
         <p class="eyebrow">CoSTA · ECCV 2026</p>
@@ -71,6 +84,9 @@
           Arghya Sinha · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury
         </p>
         <p class="affiliation">Indian Institute of Science, Bengaluru</p>
+        <p class="detail-lead">
+          Keep the pretrained denoiser. Stabilize its reconstruction trajectory with a learned contractive anchor.
+        </p>
         <div class="link-row">
           <a class="button primary" href="https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13">
             ECCV publication
@@ -86,11 +102,8 @@
           <a class="button" href="https://github.com/trishitmg/costa"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
           <a class="button" href="#citation">BibTeX</a>
         </div>
-        <p class="detail-lead">
-          Keep the pretrained denoiser. Stabilize its reconstruction trajectory with a learned contractive anchor.
-        </p>
       </section>
-      <figure class="wide-figure">
+      <figure class="key-figure">
         <button
           class="figure-link"
           data-enlarge="CoSTA · reconstruction stability regions"
@@ -106,48 +119,80 @@
         </figcaption>
       </figure>
       <!-- EDIT: scientific description -->
-      <section class="section">
-        <div class="detail-grid">
-          <div>
-            <p class="eyebrow" style="margin-bottom:18px">The idea</p>
-            <h2>Intervene when<br>instability emerges.</h2>
-          </div>
-          <div>
-            <p>
-              Pretrained denoisers are usually trained for a single denoising step. Their behavior
-              can change when they are repeatedly used inside a reconstruction algorithm: image
-              quality may rise, peak, and then collapse.
-            </p>
-            <p>
-              CoSTA characterizes the local behavior of the reconstruction operator through a
-              stability index. It adaptively mixes the original black-box update with a
-              contractive reconstruction operator, whose stable iterates provide an anchor.
-            </p>
-            <p>
-              The underlying idea was first conceptualized in
-              <a href="https://arxiv.org/abs/2508.01441">ViSTA (Viscosity Stabilized
-              Plug-and-Play Reconstruction, 2025)</a>, which uses adaptive averaging with a classical
-              contractive operator to stabilize reconstruction. CoSTA develops this idea further
-              by formalizing stability through a local stability index and learning a lightweight
-              contractive anchor.
-            </p>
-            <p>
-              The anchor uses a lightweight, trainable gradient-step convolutional denoiser
-              constructed from a smooth strongly convex potential. This makes the anchor
-              contractive by design while allowing it to learn useful image structure.
-            </p>
-            <div class="formula" aria-label="Anchored reconstruction update">
-              \(\mathcal T_\theta(x)  = (1-\theta) \mathcal T(x) + \theta \mathcal S(x) \)
-            </div>
-            <p class="fine">
-              $\mathcal T$ is the original reconstruction operator; $\mathcal S$ is the
-              contractive anchor; $\theta$ is selected adaptively. The anchor has a
-              contractivity guarantee. The black-box stabilization result is assessed through the
-              paper’s stability index and empirical avoidance of post-peak degradation; it is not
-              an unconditional global convergence claim for every pretrained denoiser.
-            </p>
-          </div>
+      <section class="part" id="idea">
+        <h2>The idea</h2>
+        <p class="claim">Intervene when instability emerges.</p>
+        <p>
+          Pretrained denoisers are usually trained for a single denoising step. Their behavior
+          can change when they are repeatedly used inside a reconstruction algorithm: image
+          quality may rise, peak, and then collapse.
+        </p>
+        <p>
+          CoSTA characterizes the local behavior of the reconstruction operator through a
+          stability index. It adaptively mixes the original black-box update with a
+          contractive reconstruction operator, whose stable iterates provide an anchor.
+        </p>
+        <p>
+          The underlying idea was first conceptualized in
+          <a href="https://arxiv.org/abs/2508.01441">ViSTA (Viscosity Stabilized
+          Plug-and-Play Reconstruction, 2025)</a>, which uses adaptive averaging with a classical
+          contractive operator to stabilize reconstruction. CoSTA develops this idea further
+          by formalizing stability through a local stability index and learning a lightweight
+          contractive anchor.
+        </p>
+        <p>
+          The anchor uses a lightweight, trainable gradient-step convolutional denoiser
+          constructed from a smooth strongly convex potential. This makes the anchor
+          contractive by design while allowing it to learn useful image structure.
+        </p>
+        <div class="formula" aria-label="Anchored reconstruction update">
+          \(\mathcal T_\theta(x)  = (1-\theta) \mathcal T(x) + \theta \mathcal S(x) \)
         </div>
+        <p class="fine">
+          $\mathcal T$ is the original reconstruction operator; $\mathcal S$ is the
+          contractive anchor; $\theta$ is selected adaptively. The anchor has a
+          contractivity guarantee. The black-box stabilization result is assessed through the
+          paper’s stability index and empirical avoidance of post-peak degradation; it is not
+          an unconditional global convergence claim for every pretrained denoiser.
+        </p>
+        <details class="fold">
+          <summary>Details: stability index and adaptive averaging</summary>
+          <div>
+            <p>
+              The contractive anchor $\mathcal S$ has a unique fixed point $\boldsymbol p$, which
+              serves as the reference. The stability index compares the distance to
+              $\boldsymbol p$ after and before applying $\mathcal T$:
+            </p>
+            <div class="formula" aria-label="Stability index">
+              \[
+              \eta_{\boldsymbol p}(x,\mathcal T)=\frac{\|\mathcal T(x)-\boldsymbol p\|}{\|x-\boldsymbol p\|}
+              \quad (x\neq\boldsymbol p),\qquad \eta_{\boldsymbol p}(\boldsymbol p,\mathcal T)=0.
+              \]
+            </div>
+            <p>
+              An index above one means that $\mathcal T$ is locally expansive, with a higher risk of
+              instability. Averaging with $\mathcal S$ lowers the index, but too much averaging
+              pulls the result toward the weaker anchor. At each iteration, CoSTA therefore uses
+              the smallest weight that brings the index back to one, and no weight when the
+              index is already at most one:
+            </p>
+            <div class="formula" aria-label="Adaptive weight">
+              \[
+              \theta_k=
+              \begin{cases}
+              0, & \eta_{\boldsymbol p}(x_k,\mathcal T)\leqslant 1,\\
+              \min\{\theta\in[0,1]:\eta_{\boldsymbol p}(x_k,\mathcal T_\theta)^2=1\}, & \text{otherwise},
+              \end{cases}
+              \]
+              \[ x_{k+1}=\mathcal T_{\theta_k}(x_k). \]
+            </div>
+            <p>
+              The condition is quadratic in $\theta$, so $\theta_k$ has a closed form and needs no
+              tuning. This rule keeps the iterates bounded. In the paper’s experiments the weights
+              stay small, so the updates are still driven mainly by $\mathcal T$.
+            </p>
+          </div>
+        </details>
         <ul class="keypoints">
           <li>
             <h3>Preserve the pretrained model</h3>
@@ -173,80 +218,80 @@
         </ul>
       </section>
       <!-- EDIT: comparison images, setup, and published values -->
-      <section class="section showcase" style="border-top:1px solid var(--line)">
-        <div data-comparison>
-          <div class="comparison">
-            <img
-              src="../assets/costa/deblurring-restored.png"
-              alt="Anchored flower reconstruction, 29.25 dB"
-              width="440"
-              height="440"
-              loading="lazy"
-            >
-            <div class="overlay">
+      <section class="part" id="deblurring">
+        <h2>Motion Deblurring showcase</h2>
+        <p class="claim">Keep the reconstruction after the peak.</p>
+        <div class="showcase">
+          <div data-comparison>
+            <div class="comparison">
               <img
-                src="../assets/costa/vanilla-deblurring-restored.png"
-                alt="Vanilla flower reconstruction at iteration 1000, 20.83 dB"
+                src="../assets/costa/deblurring-restored.png"
+                alt="Anchored flower reconstruction, 29.25 dB"
                 width="440"
                 height="440"
                 loading="lazy"
               >
+              <div class="overlay">
+                <img
+                  src="../assets/costa/vanilla-deblurring-restored.png"
+                  alt="Vanilla flower reconstruction at iteration 1000, 20.83 dB"
+                  width="440"
+                  height="440"
+                  loading="lazy"
+                >
+              </div>
+              <div class="divider" aria-hidden="true"></div>
+              <div class="comparison-labels">
+                <span>Vanilla, k = 1000</span>
+                <span>Anchored</span>
+              </div>
             </div>
-            <div class="divider" aria-hidden="true"></div>
-            <div class="comparison-labels">
-              <span>Vanilla, k = 1000</span>
-              <span>Anchored</span>
+            <div class="compare-control">
+              <label for="costa-deblur-compare">Compare images</label>
+              <input
+                id="costa-deblur-compare"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Amount of vanilla reconstruction visible"
+              >
+              <output for="costa-deblur-compare">50%</output>
             </div>
           </div>
-          <div class="compare-control">
-            <label for="costa-deblur-compare">Compare images</label>
-            <input
-              id="costa-deblur-compare"
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              aria-label="Amount of vanilla reconstruction visible"
-            >
-            <output for="costa-deblur-compare">50%</output>
+          <div>
+            <p>
+              Compare vanilla PnP-HQS with the stabilized reconstruction using DRUNet. On this
+              published example, vanilla reaches 20.83 dB at iteration 1000, while the stabilized
+              result is 29.25 dB.
+            </p>
+            <p class="fine">
+              Flower image; motion blur; noise $\sigma_n = 0.02$. Saved outputs from Figure 6,
+              including the original zoom annotations.
+            </p>
           </div>
         </div>
-        <div>
-          <p class="eyebrow">Motion Deblurring showcase</p>
-          <h2 style="margin-top:18px">Keep the reconstruction<br>after the peak.</h2>
-          <p>
-            Compare vanilla PnP-HQS with the stabilized reconstruction using DRUNet. On this
-            published example, vanilla reaches 20.83 dB at iteration 1000, while the stabilized
-            result is 29.25 dB.
-          </p>
-          <p class="fine">
-            Flower image; gaussian blur; noise $\sigma_n = 0.02$. Saved outputs from Figure 6,
-            including the original zoom annotations.
-          </p>
-        </div>
+        <figure class="wide-figure">
+          <button
+            class="figure-link"
+            data-enlarge="CoSTA · full motion deblurring comparison"
+            aria-label="Enlarge full flower comparison"
+          >
+            <img src="../assets/costa/deblurring.png" alt="Blurry input, vanilla at iteration 1000, stabilized output, vanilla peak, anchor fixed point, and clean flower image" width="996" height="205" loading="lazy">
+          </button>
+          <figcaption>
+            Figure 6: the observed image, final vanilla result, anchored result, vanilla peak,
+            anchor fixed point $\boldsymbol p$, and ground truth. The corresponding reported
+            values are 21.80, 20.83, 29.25, 29.10, and 27.58 dB for the first five panels.
+          </figcaption>
+        </figure>
       </section>
-      <figure class="wide-figure">
-        <button
-          class="figure-link"
-          data-enlarge="CoSTA · full motion deblurring comparison"
-          aria-label="Enlarge full flower comparison"
-        >
-          <img src="../assets/costa/deblurring.png" alt="Blurry input, vanilla at iteration 1000, stabilized output, vanilla peak, anchor fixed point, and clean flower image" width="996" height="205" loading="lazy">
-        </button>
-        <figcaption>
-          Figure 6: the observed image, final vanilla result, anchored result, vanilla peak,
-          anchor fixed point $\boldsymbol p$, and ground truth. The corresponding reported
-          values are 21.80, 20.83, 29.25, 29.10, and 27.58 dB for the first five panels.
-        </figcaption>
-      </figure>
-      <section class="section">
-        <div class="section-heading">
-          <h2>Stability over iterations</h2>
-          <p>
-            Anchor quality influences stabilization. A reasonably accurate anchor can prevent late
-            collapse.
-          </p>
-        </div>
+      <section class="part" id="stability">
+        <h2>Stability over iterations</h2>
+        <p>
+          Anchor quality influences stabilization. A reasonably accurate anchor can prevent late
+          collapse.
+        </p>
         <figure class="wide-figure">
           <button
             class="figure-link"
@@ -262,144 +307,149 @@
           </figcaption>
         </figure>
       </section>
-      <section class="section showcase" style="border-top:1px solid var(--line)">
-        <div data-comparison>
-          <div class="comparison">
-            <img
-              src="../assets/costa/sr-restored.png"
-              alt="Anchored snail reconstruction, 33.06 dB"
-              width="360"
-              height="420"
-              loading="lazy"
-            >
-            <div class="overlay">
+      <section class="part" id="superresolution">
+        <h2>\(3\times\) Superresolution showcase</h2>
+        <p class="claim">The same stabilization mechanism also applies to SR.</p>
+        <div class="showcase">
+          <div data-comparison>
+            <div class="comparison">
               <img
-                src="../assets/costa/vanilla-sr-restored.png"
-                alt="Vanilla snail reconstruction at iteration 1000, 21.01 dB"
+                src="../assets/costa/sr-restored.png"
+                alt="Anchored snail reconstruction, 33.06 dB"
                 width="360"
                 height="420"
                 loading="lazy"
               >
+              <div class="overlay">
+                <img
+                  src="../assets/costa/vanilla-sr-restored.png"
+                  alt="Vanilla snail reconstruction at iteration 3000, 21.01 dB"
+                  width="360"
+                  height="420"
+                  loading="lazy"
+                >
+              </div>
+              <div class="divider" aria-hidden="true"></div>
+              <div class="comparison-labels">
+                <span>Vanilla, k = 3000</span>
+                <span>Anchored</span>
+              </div>
             </div>
-            <div class="divider" aria-hidden="true"></div>
-            <div class="comparison-labels">
-              <span>Vanilla, k = 3000</span>
-              <span>Anchored</span>
+            <div class="compare-control">
+              <label for="costa-sr-compare">Compare images</label>
+              <input
+                id="costa-sr-compare"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Amount of vanilla reconstruction visible"
+              >
+              <output for="costa-sr-compare">50%</output>
             </div>
           </div>
-          <div class="compare-control">
-            <label for="costa-sr-compare">Compare images</label>
-            <input
-              id="costa-sr-compare"
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              aria-label="Amount of vanilla reconstruction visible"
-            >
-            <output for="costa-sr-compare">50%</output>
+          <div>
+            <p>
+              Compare vanilla PnP-HQS with the stabilized reconstruction using GSDRUNet. On this
+              published example, vanilla collapses to 21.01 dB at iteration 3000, while the
+              stabilized result is 33.06 dB.
+            </p>
+            <p class="fine">
+              Snail image; gaussian blur; noise σ<sub>n</sub> = 0.02. Saved outputs from Figure 7,
+              including the original zoom annotations.
+            </p>
           </div>
         </div>
-        <div>
-          <p class="eyebrow">\(3\times\) Superresolution showcase</p>
-          <h2 style="margin-top:18px">The same stabilization mechanism also applies to SR.</h2>
-          <p>
-            Compare vanilla PnP-HQS with the stabilized reconstruction using GSDRUNet. On this
-            published example, vanilla collapses to 21.01 dB at iteration 3000, while the
-            stabilized result is 33.06 dB.
-          </p>
-          <p class="fine">
-            Snail image; gaussian blur; noise σ<sub>n</sub> = 0.02. Saved outputs from Figure 6,
-            including the original zoom annotations.
-          </p>
-        </div>
+        <figure class="wide-figure">
+          <button
+            class="figure-link"
+            data-enlarge="CoSTA · \(3\times\) superresolution"
+            aria-label="Enlarge snail superresolution comparison"
+          >
+            <img src="../assets/costa/superresolution.png" alt="\(3\times\) superresolution comparison: bicubic, final vanilla, anchored, vanilla peak, anchor, and clean snail image" width="996" height="187" loading="lazy">
+          </button>
+          <figcaption>
+            Figure 7: the bicubic interpolation of the observed image, final vanilla result,
+            anchored result, vanilla peak, anchor fixed point $\boldsymbol p$, and ground truth.
+            The corresponding reported values are 21.16, 21.01, 33.06, 33.08, and 29.86 dB for the
+            first five panels.
+          </figcaption>
+        </figure>
       </section>
-      <!-- <section class="section" style="border-top:1px solid var(--line)"><div class="section-heading"><h2>Superresolution</h2><p>The same stabilization mechanism also applies beyond deblurring.</p></div> -->
-      <figure class="wide-figure">
-        <button
-          class="figure-link"
-          data-enlarge="CoSTA · \(3\times\) superresolution"
-          aria-label="Enlarge snail superresolution comparison"
-        >
-          <img src="../assets/costa/superresolution.png" alt="\(3\times\) superresolution comparison: bicubic, final vanilla, anchored, vanilla peak, anchor, and clean snail image" width="996" height="187" loading="lazy">
-        </button>
-        <figcaption>
-          Figure 7: the bicubic interpolation of the observed image, final vanilla result,
-          anchored result, vanilla peak, anchor fixed point $\boldsymbol p$, and ground truth.
-          The corresponding reported values are 21.16, 21.01, 33.06, 33.08, and 29.86 dB for the
-          first five panels.
-        </figcaption>
-      </figure>
-      <section class="section showcase" style="border-top:1px solid var(--line)">
-        <div data-comparison>
-          <div class="comparison">
-            <img
-              src="../assets/costa/mri-restored.png"
-              alt="Anchored knee MRI reconstruction, 43.76 dB"
-              width="320"
-              height="320"
-              loading="lazy"
-            >
-            <div class="overlay">
+      <!-- <section class="part"><h2>Superresolution</h2>
+        <p>The same stabilization mechanism also applies beyond deblurring.</p> -->
+      <section class="part" id="mri">
+        <h2>Knee MRI showcase</h2>
+        <p class="claim">Stabilization of the convergence critical MRI.</p>
+        <div class="showcase">
+          <div data-comparison>
+            <div class="comparison">
               <img
-                src="../assets/costa/vanilla-mri-restored.png"
-                alt="Vanilla knee MRI reconstruction at iteration 1000, 33.22 dB"
+                src="../assets/costa/mri-restored.png"
+                alt="Anchored knee MRI reconstruction, 43.76 dB"
                 width="320"
                 height="320"
                 loading="lazy"
               >
+              <div class="overlay">
+                <img
+                  src="../assets/costa/vanilla-mri-restored.png"
+                  alt="Vanilla knee MRI reconstruction at iteration 1000, 33.22 dB"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                >
+              </div>
+              <div class="divider" aria-hidden="true"></div>
+              <div class="comparison-labels">
+                <span>Vanilla, k = 1000</span>
+                <span>Anchored</span>
+              </div>
             </div>
-            <div class="divider" aria-hidden="true"></div>
-            <div class="comparison-labels">
-              <span>Vanilla, k = 1000</span>
-              <span>Anchored</span>
+            <div class="compare-control">
+              <label for="costa-mri-compare">Compare images</label>
+              <input
+                id="costa-mri-compare"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Amount of vanilla reconstruction visible"
+              >
+              <output for="costa-mri-compare">50%</output>
             </div>
           </div>
-          <div class="compare-control">
-            <label for="costa-mri-compare">Compare images</label>
-            <input
-              id="costa-mri-compare"
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              aria-label="Amount of vanilla reconstruction visible"
-            >
-            <output for="costa-mri-compare">50%</output>
+          <div>
+            <p>
+              Compare vanilla RED-GD with the stabilized reconstruction using DRUNet. On this
+              published example, vanilla reaches 33.22 dB at iteration 1000, while the stabilized
+              result is 43.76 dB.
+            </p>
+            <p class="fine">
+              Knee PD-MRI image; 2-fold single-coil; noise $\sigma_n = 0.002$. Saved outputs from
+              Figure 15, including the original zoom annotations.
+            </p>
           </div>
         </div>
-        <div>
-          <p class="eyebrow">Knee MRI showcase</p>
-          <h2 style="margin-top:18px">Stablization of<br>the convergence critical MRI.</h2>
-          <p>
-            Compare vanilla RED-GD with the stabilized reconstruction using DRUNet. On this
-            published example, vanilla reaches 33.22 dB at iteration 1000, while the stabilized
-            result is 43.76 dB.
-          </p>
-          <p class="fine">
-            Knee PD-MRI image; 2-fold single-coil; noise $\sigma_n = 0.002$. Saved outputs from
-            Figure 15, including the original zoom annotations.
-          </p>
-        </div>
+        <figure class="wide-figure">
+          <button
+            class="figure-link"
+            data-enlarge="CoSTA · knee MRI reconstruction (Figure 15)"
+            aria-label="Enlarge full knee MRI comparison"
+          >
+            <img src="../assets/costa/mri.png" alt="Knee MRI comparison: zero-fill, vanilla peak, vanilla final, anchor fixed point, WCRR, DEAL, stabilized reconstruction, and clean ground truth" width="1730" height="905" loading="lazy">
+          </button>
+          <figcaption>
+            Figure 15: knee MRI reconstruction using RED-GD with DRUNet and additive noise
+            \(\sigma_n = 0.002\). The panels show zero-fill, vanilla peak, vanilla final, anchor fixed
+            point \(\boldsymbol p\), WCRR, DEAL, the stabilized reconstruction, and ground truth.
+            The reported PSNRs are 29.19, 42.70, 33.22, 42.33, 42.13, 43.28, and 43.76 dB for the
+            first seven panels, respectively.
+          </figcaption>
+        </figure>
       </section>
       <!-- EDIT: full MRI comparison from Figure 15 of the supplied ECCV paper. -->
-      <figure class="wide-figure">
-        <button
-          class="figure-link"
-          data-enlarge="CoSTA · knee MRI reconstruction (Figure 15)"
-          aria-label="Enlarge full knee MRI comparison"
-        >
-          <img src="../assets/costa/mri.png" alt="Knee MRI comparison: zero-fill, vanilla peak, vanilla final, anchor fixed point, WCRR, DEAL, stabilized reconstruction, and clean ground truth" width="1730" height="905" loading="lazy">
-        </button>
-        <figcaption>
-          Figure 15: knee MRI reconstruction using RED-GD with DRUNet and additive noise
-          \(\sigma_n = 0.002\). The panels show zero-fill, vanilla peak, vanilla final, anchor fixed
-          point \(\boldsymbol p\), WCRR, DEAL, the stabilized reconstruction, and ground truth.
-          The reported PSNRs are 29.19, 42.70, 33.22, 42.33, 42.13, 43.28, and 43.76 dB for the
-          first seven panels, respectively.
-        </figcaption>
-      </figure>
-      <section class="section" id="citation" style="border-top:1px solid var(--line)">
+      <section class="part" id="citation">
         <h2>Citation</h2>
         <pre class="citation" id="costa-bibtex">@inproceedings{sinha2026stabilizing,
   title = {Stabilizing Deep Reconstruction Operators with Contractive Anchoring},
@@ -419,7 +469,8 @@
         </p>
         <div class="related">
           <a href="../index.html#research">All research</a>
-          <a href="nectr.html">Related project: NECTR · ICML 2026</a>
+          <a href="red-ccd.html">Related project: RED-CCD · IEEE ISBI 2027 (Preprint)</a>
+          <!-- <a href="nectr.html">Related project: NECTR · ICML 2026</a> -->
         </div>
       </section>
     </main>

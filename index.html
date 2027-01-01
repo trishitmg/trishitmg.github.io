@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="styles.css">
     <script src="theme.js"></script>
     <script src="site.js" defer></script>
+    <script src="assets/fields/flower.js" defer></script>
+    <script src="research/fields.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -56,7 +58,7 @@
           <div id="research">
             <section class="group" id="affinities">
               <h2>
-                <a class="group-link" href="research/affinities.html">
+                <a class="group-link" href="research/affinities.html" data-work="affinities">
                   <!-- <span class="number">01</span> -->
                   Affinity-based kernel denoisers
                   <i class="fa fa-arrow-right" aria-hidden="true"></i>
@@ -85,7 +87,7 @@
             </section>
             <section class="group" id="contractive">
               <h2>
-                <a class="group-link" href="research/contractive.html">
+                <a class="group-link" href="research/contractive.html" data-work="contractive">
                   <!-- <span class="number">02</span> -->
                   Lightweight contractive networks
                   <i class="fa fa-arrow-right" aria-hidden="true"></i>
@@ -211,6 +213,34 @@
               <a class="open" href="projects/red-ccd.html">View project <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
               <a class="button arxiv" href="https://arxiv.org/abs/2612.47095"><img class="arxiv-logo" src="assets/arxiv-logo.svg" alt="arXiv" width="62" height="28"></a>
               <a class="button" href="https://github.com/Debarghya1986/ISBI_2027_Perfusion"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
+            </div>
+          </article>
+          <article data-preview="affinities" hidden>
+            <figure class="field" data-field="affinities" hidden>
+              <div class="field-bar">
+                <span class="eyebrow">Patch similarity</span>
+                <button type="button" data-play>Pause</button>
+              </div>
+              <canvas width="480" height="300" tabindex="0" aria-label="A flower with a movable 11 by 11 window. Patches like the one at the center take on the accent color. Use arrow keys to move." aria-describedby="caption-affinities"></canvas>
+              <figcaption id="caption-affinities">Move or tap to compare 3 × 3 patches in an 11 × 11 window. Stronger color means a closer match to the outlined center. This example uses pixel differences, not a trained network.</figcaption>
+            </figure>
+            <h2>Trainable Affinity-based Kernel Denoisers for Convergent Image Reconstruction</h2>
+            <div class="link-row">
+              <a class="open" href="research/affinities.html">View research area <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </article>
+          <article data-preview="contractive" hidden>
+            <figure class="field" data-field="contractive" hidden>
+              <div class="field-bar">
+                <span class="eyebrow">Contractive iteration</span>
+                <button type="button" data-play>Pause</button>
+              </div>
+              <canvas width="480" height="300" tabindex="0" aria-label="Several paths spiral toward one fixed point. Every step reduces the remaining distance by fourteen percent. Use arrow keys to move." aria-describedby="caption-contractive"></canvas>
+              <figcaption id="caption-contractive">Choose a starting point. Each step rotates the displacement from the center and multiplies its length by 0.86. The spiral illustrates a contraction, not a measured reconstruction trajectory.</figcaption>
+            </figure>
+            <h2>Lightweight Contractive Networks for Stable Image Reconstruction</h2>
+            <div class="link-row">
+              <a class="open" href="research/contractive.html">View research area <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
             </div>
           </article>
         </aside>

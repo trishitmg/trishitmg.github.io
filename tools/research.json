@@ -10,7 +10,7 @@
         "slug": "ssd",
         "tag": "Preprint · 2026",
         "title": "Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction",
-        "authors": "<strong>Trishit Mukherjee*</strong> · Arghya Sinha* · Kunal N. Chaudhury · * Equal contribution",
+        "authors": "<strong>Trishit Mukherjee*</strong> · Arghya Sinha* · Kunal N. Chaudhury",
         "summary": "DSG-SSD and Metro-SSD learn symmetric stochastic denoisers. After a warm-up, fixing the reference gives linear convergence under the paper’s forward-model condition.",
         "art": "assets/ssd/psnr_vs_guarantees.png",
         "alt": "Reconstruction PSNR by level of convergence guarantee for motion deblurring, Gaussian deblurring, superresolution and MRI",
@@ -67,12 +67,12 @@
     "intro": "A reconstruction can improve for hundreds of iterations and then deteriorate. We study how a small contractive network can stabilize a pretrained operator, and how a learned regularizer can recover tissue responses in perfusion MRI.",
     "works": [
       {
-        "key": "CoSTA · ViSTA",
+        "key": "CoSTA",
         "slug": "costa",
         "tag": "ECCV 2026",
         "title": "Stabilizing Deep Reconstruction Operators with Contractive Anchoring",
         "authors": "Arghya Sinha · <strong>Trishit Mukherjee</strong> · Kunal N. Chaudhury",
-        "summary": "ViSTA introduced adaptive contractive averaging. CoSTA learns a lightweight anchor and blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.",
+        "summary": "ViSTA introduced contractive averaging. CoSTA learns a lightweight anchor and blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.",
         "art": "assets/costa/stability.png",
         "alt": "Published PSNR curves showing the effect of anchor quality on stabilization",
         "links": {
@@ -82,7 +82,6 @@
           "Code": "https://github.com/trishitmg/costa"
         },
         "home": {
-          "key": "CoSTA",
           "summary": "CoSTA learns a lightweight anchor and adaptively blends it with a pretrained reconstruction operator to prevent a late collapse in image quality.",
           "links": {
             "ECCV publication": "https://link.springer.com/chapter/10.1007/978-3-032-37232-1_13",

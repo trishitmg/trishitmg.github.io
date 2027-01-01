@@ -61,10 +61,10 @@ def footer():
 
 def page(title, description, body, prefix='', field=''):
     field_script = ''
-    if field == 'affinities':
-        field_script += '\n    <script src="../assets/fields/flower.js" defer></script>'
+    if field in ('affinities', 'home'):
+        field_script += f'\n    <script src="{prefix}assets/fields/flower.js" defer></script>'
     if field:
-        field_script += '\n    <script src="fields.js" defer></script>'
+        field_script += f'\n    <script src="{"research/" if field == "home" else ""}fields.js" defer></script>'
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -160,14 +160,38 @@ def listing(g, n):
   </a>""")
     return f"""<section class="group" id="{g['id']}">
   <h2>
-    <a class="group-link" href="research/{g['id']}.html">
-      <span class="number">{n:02}</span>
+    <a class="group-link" href="research/{g['id']}.html" data-work="{g['id']}">
+      <!-- <span class="number">{n:02}</span> -->
       {escape(g['short'])}
       {icon('arrow-right')}
     </a>
   </h2>
 {chr(10).join(rows)}
 </section>"""
+
+
+def field(g, caption_id='field-caption'):
+    """The interactive example for one research area, drawn by research/fields.js."""
+    area = areas[g['id']]
+    return f"""<figure class="field" data-field="{g['id']}" hidden>
+  <div class="field-bar">
+    <span class="eyebrow">{area['label']}</span>
+    <button type="button" data-play>Pause</button>
+  </div>
+  <canvas width="480" height="300" tabindex="0" aria-label="{area['alt']} Use arrow keys to move." aria-describedby="{caption_id}"></canvas>
+  <figcaption id="{caption_id}">{area['caption']}</figcaption>
+</figure>"""
+
+
+def area_preview(g):
+    """Homepage card for a research area heading."""
+    return f"""<article data-preview="{g['id']}" hidden>
+{indent(field(g, 'caption-' + g['id']), '  ')}
+  <h2>{escape(g['title'])}</h2>
+  <div class="link-row">
+    <a class="open" href="research/{g['id']}.html">View research area {icon('arrow-right')}</a>
+  </div>
+</article>"""
 
 
 def preview(w, initial):
@@ -189,6 +213,19 @@ def preview(w, initial):
   </div>
 </article>"""
 
+
+def contents(body):
+    """The "On this page" list: one link per section, in order, using the section headings."""
+    parts = re.findall(r'<section class="part" id="([^"]+)">.*?<h2>(.*?)</h2>', body, flags=re.S)
+    items = '\n'.join(f'    <li><a href="#{key}">{title}</a></li>' for key, title in parts)
+    return f"""<nav class="contents" aria-label="On this page">
+  <button type="button" aria-expanded="false">On this page</button>
+  <ol>
+{items}
+  </ol>
+</nav>"""
+
+
 def homepage():
     socials = '\n'.join(f'<a href="{escape(url)}">{icon(key)} {label}</a>' for key, label, url in profiles)
     if not any(key == 'orcid' for key, _, _ in profiles):
@@ -196,7 +233,7 @@ def homepage():
     home_groups = [dict(g, works=[dict(w, **w.get('home', {})) for w in g['works']]) for g in groups]
     lists = '\n'.join(listing(g, i) for i, g in enumerate(home_groups, 1))
     works = [w for g in home_groups for w in g['works']]
-    cards = '\n'.join(preview(w, i == 0) for i, w in enumerate(works))
+    cards = '\n'.join([preview(w, i == 0) for i, w in enumerate(works)] + [area_preview(g) for g in groups])
     body = f"""<div class="workbench">
   <div>
     <section class="identity">
@@ -234,7 +271,7 @@ def homepage():
     <a class="open" href="mailto:{email}">{icon('envelope')} {email}</a>
   </div>
 </section>"""
-    return page('Trishit Mukherjee · Computational imaging', 'Research on learned denoisers, stable image reconstruction and GPU acceleration at IISc Bengaluru.', body)
+    return page('Trishit Mukherjee · Computational imaging', 'Research on learned denoisers, stable image reconstruction and GPU acceleration at IISc Bengaluru.', body, field='home')
 
 
 def category(g, number):
@@ -273,7 +310,7 @@ def category(g, number):
                            for p in area['paragraphs'])
     other = groups[1-number]
     body = f"""<p class="breadcrumbs">
-  <a href="../index.html#research">All research</a> / Area {number+1:02}
+  <a href="../index.html#research">Research</a> / {escape(g['short'])}
 </p>
 <section class="detail-hero">
   <h1>{escape(g['title'])}</h1>
@@ -282,14 +319,7 @@ def category(g, number):
       <h2>{escape(area['question'])}</h2>
 {paragraphs}
     </div>
-    <figure class="field" data-field="{g['id']}" hidden>
-      <div class="field-bar">
-        <span class="eyebrow">{area['label']}</span>
-        <button type="button" data-play>Pause</button>
-      </div>
-      <canvas width="480" height="300" tabindex="0" aria-label="{area['alt']} Use arrow keys to move." aria-describedby="field-caption"></canvas>
-      <figcaption id="field-caption">{area['caption']}</figcaption>
-    </figure>
+{indent(field(g), '    ')}
   </div>
 </section>
 {chr(10).join(cards)}
@@ -322,8 +352,10 @@ if __name__ == '__main__':
       </p>"""
             for tag, replacement in [('header', header('../')), ('footer', footer()), ('p class="breadcrumbs"', crumb)]:
                 body = re.sub(f'<{tag}[^>]*>.*?</{tag.split()[0]}>', lambda _: replacement, body, count=1, flags=re.S)
+            block = '<!-- contents:start -->\n' + indent(contents(body), '      ') + '\n      <!-- contents:end -->'
+            body = re.sub(r'<!-- contents:start -->.*?<!-- contents:end -->', lambda _: block, body, flags=re.S)
             if work['slug'] == 'sand':
-                block = '<!-- edges:start -->\n' + indent(edge_pair(), '              ') + '\n              <!-- edges:end -->'
+                block = '<!-- edges:start -->\n' + indent(edge_pair(), '        ') + '\n        <!-- edges:end -->'
                 body = re.sub(r'<!-- edges:start -->.*?<!-- edges:end -->', lambda _: block, body, flags=re.S)
             if work['slug'] == 'neural-shift-cuda':
                 block = '<!-- reduction:start -->\n' + indent(reduction_demo(), '          ') + '\n          <!-- reduction:end -->'
