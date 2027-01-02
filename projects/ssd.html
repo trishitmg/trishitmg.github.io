@@ -75,6 +75,7 @@
           <li><a href="#results">Visual results</a></li>
           <li><a href="#guarantees">Quality and convergence</a></li>
           <li><a href="#citation">Citation</a></li>
+          <li><a href="#related">Related research</a></li>
         </ol>
       </nav>
       <!-- contents:end -->
@@ -650,27 +651,19 @@
           <button class="button" type="button" data-copy="ssd-bibtex">Copy BibTeX</button>
           <span class="copy-status" role="status" aria-live="polite"></span>
         </div>
+      </section>
+      <section class="part" id="related">
+        <h2>Related research</h2>
+        <p>
+          SSD learns spatially adaptive affinities with attention and turns them into symmetric stochastic denoisers, using the same normalization in training and reconstruction. It builds on <a href="nectr.html">NECTR</a>, which introduced the separation of learned affinity prediction from linear aggregation. Once the reference is fixed, its plug-and-play iterations converge linearly under a mild condition on the forward model, with strong results on motion deblurring and MRI and competitive results on Gaussian deblurring and superresolution. We thus show that high-quality image reconstruction can be achieved while retaining rigorous convergence guarantees..
+        </p>
         <div class="related">
           <a href="../index.html#research">All research</a>
-          <a href="nectr.html">Related project: NECTR</a>
-          <a href="sand.html">Related project: SAND</a>
+          <a href="nectr.html">Base project: NECTR</a>
+          <a href="sand.html">Aligned project: SAND</a>
           <a href="neural-shift-cuda.html#symmetric">Related software: neural_shift_cuda</a>
         </div>
       </section>
-      <!-- <section class="section ssd-section" id="resources">
-        <h2>Manuscript and resources</h2>
-        <p class="ssd-explanation">
-          Trishit Mukherjee*, Arghya Sinha*, and Kunal N. Chaudhury.
-          <em>Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction.</em>
-          * Equal contribution.
-        </p>
-        <div class="link-row">
-          <a class="button primary" href="https://openreview.net/forum?id=BIaYwsXw57">Earlier manuscript on OpenReview</a>
-          <a class="button arxiv" href="https://arxiv.org/abs/2612.45010" aria-label="Read on arXiv">
-            <img class="arxiv-logo" src="../assets/arxiv-logo.svg" alt="arXiv" width="62" height="28">
-          </a>
-        </div>
-      </section> -->
     </main>
     <footer class="footer">
       <div class="wrap footer-inner">

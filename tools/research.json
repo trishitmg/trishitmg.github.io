@@ -24,8 +24,8 @@
         "slug": "sand",
         "tag": "In progress",
         "title": "Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction",
-        "authors": "<strong>Trishit Mukherjee*</strong> · Debraj Banerjee* · Kunal N. Chaudhury",
-        "summary": "Can two pixels give each other different weights? SAND learns directed affinities and uses spectral analysis to establish when reconstruction with a fixed reference converges linearly.",
+        "authors": "",
+        "summary": "Can two pixels give each other different weights? SAND learns directed affinities and limits the total weight each pixel sends and receives, giving a stable denoiser for deblurring, superresolution and MRI.",
         "art": "",
         "alt": "",
         "links": {}

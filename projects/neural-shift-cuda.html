@@ -71,6 +71,7 @@
           <li><a href="#lanes">What does a lane accumulate?</a></li>
           <li><a href="#benchmarks">Reported benchmarks</a></li>
           <li><a href="#implementation">Implementation</a></li>
+          <li><a href="#related">Related research</a></li>
         </ol>
       </nav>
       <!-- contents:end -->
@@ -266,9 +267,19 @@
           <a class="button" href="https://github.com/trishitmg/neural_shift_cuda#test"><i class="fa fa-github" aria-hidden="true"></i> Tests &amp; reproduction
           </a>
         </div>
+      </section>
+      <section class="part" id="related">
+        <h2>Related research</h2>
+        <p>
+          neural_shift_cuda replaces the serial loop over pixel shifts with parallel gathering,
+          weighting and reduction on the GPU, with PyTorch autograd support. In the reported benchmarks
+          it speeds up combined forward and backward passes by 1.28× to 2.29×. It serves the learned
+          affinity denoisers <a href="nectr.html">NECTR</a>, <a href="ssd.html">SSD</a> and
+          <a href="sand.html">SAND</a>.
+        </p>
         <div class="related">
           <a href="../index.html#research">All research</a>
-          <a href="nectr.html">Related project: NECTR · ICML 2026</a>
+          <a href="nectr.html">Related project: NECTR</a>
           <a href="ssd.html">Related project: SSD</a>
           <a href="sand.html">Related project: SAND</a>
         </div>

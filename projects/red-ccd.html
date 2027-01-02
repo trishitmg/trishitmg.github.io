@@ -164,7 +164,7 @@
                 <div class="formula" aria-label="Spline slope bounds">
                   \[
                   0\leqslant \boldsymbol \psi' \leqslant1, \qquad
-                  \boldsymbol\nu(\sigma) = \frac{\exp^{\boldsymbol s(\sigma)}}{\sigma}
+                  \boldsymbol\nu(\sigma) = \frac{\exp(\boldsymbol s(\sigma))}{\sigma}
                   \]
                 </div>
               </li>
@@ -335,15 +335,12 @@
       <section class="part" id="related">
         <h2>Related research</h2>
         <p>
-          RED-CCD extends the theme of learning priors with mathematical guarantees to
-          perfusion deconvolution, complementing the reconstruction work on contractive
-          anchoring and structured denoisers.
+          RED-CCD recovers nonnegative tissue responses from perfusion MRI using a trained, strongly convex spatiotemporal regularizer, with guaranteed global linear convergence. The arterial input function enters only through the forward model, so the same prior handles nominal, delayed
+          and broad AIFs without retraining or retuning. Its regularizer is trained as a gradient-step denoiser, the same construction that gives <a href="costa.html">CoSTA</a> its contractive anchor.
         </p>
-        <div class="link-row">
-          <a class="button" href="costa.html">CoSTA</a>
-          <a class="button" href="nectr.html">NECTR</a>
-          <a class="button" href="ssd.html">SSD</a>
-          <a class="button" href="../index.html#research">All research</a>
+        <div class="related">
+          <a href="../index.html#research">All research</a>
+          <a href="costa.html">Related project: CoSTA</a>
         </div>
       </section>
     </main>

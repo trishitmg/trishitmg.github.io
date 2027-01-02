@@ -72,6 +72,7 @@
           <li><a href="#results">Reconstruction results</a></li>
           <li><a href="#software">Related software</a></li>
           <li><a href="#citation">Citation</a></li>
+          <li><a href="#related">Related research</a></li>
         </ol>
       </nav>
       <!-- contents:end -->
@@ -120,11 +121,11 @@
           denoising power.
         </p>
         <p>
-          NECTR separates weight prediction from image aggregation. A neural network with learned parameters \(\theta\) predicts positive, spatially varying weight maps \(\omega_\pi(\xi)\) from a reference image \(\xi\) and its permuted variants \(P_\pi\,\xi\):
+          NECTR separates weight prediction from image aggregation. A neural network with learned parameters \(\theta\) predicts positive, spatially varying weight maps \(\boldsymbol{\omega}_\pi(\boldsymbol{\xi})\) from a reference image \(\boldsymbol{\xi}\) and its permuted variants \(P_\pi\,\boldsymbol{\xi}\):
         </p>
         <div class="formula" aria-label="Neural weight predictor">
         \[
-        \omega_\pi(\xi) = \mathcal{N}_\theta(\xi,P_\pi\,\xi).
+        \boldsymbol{\omega}_\pi(\boldsymbol{\xi}) = \mathcal{N}_\theta(\boldsymbol{\xi},P_\pi\,\boldsymbol{\xi}).
         \]
         </div>
         <p>
@@ -138,13 +139,13 @@
         <div class="formula" aria-label="Inverse-pair kernel aggregation">
           \[
           \begin{aligned}
-          \mathcal K(x;\xi) = \omega_{\mathrm{id}}(\xi)\odot x + \sum_{\pi\in\mathcal I_+} \bigl(\omega_\pi(\xi) &amp;\odot(P_\pi\,x) + P_\pi^{\top}(\omega_\pi(\xi)\odot x)\bigr), \\ \\
-          \mathcal D(x;\xi) = \mathcal K(x;\xi)\oslash\delta(\xi), \qquad &amp; \quad \delta(\xi) = \mathcal K(\boldsymbol{e};\xi).
+          \mathcal K(\boldsymbol{x};\boldsymbol{\xi}) = \boldsymbol{\omega}_{\mathrm{id}}(\boldsymbol{\xi})\odot \boldsymbol{x} + \sum_{\pi\in\mathcal I_+} \bigl(\boldsymbol{\omega}_\pi(\boldsymbol{\xi}) &amp;\odot(P_\pi\,\boldsymbol{x}) + P_\pi^{\top}(\boldsymbol{\omega}_\pi(\boldsymbol{\xi})\odot \boldsymbol{x})\bigr), \\ \\
+          \mathcal D(\boldsymbol{x};\boldsymbol{\xi}) = \mathcal K(\boldsymbol{x};\boldsymbol{\xi})\oslash\delta(\boldsymbol{\xi}), \qquad &amp; \quad \delta(\boldsymbol{\xi}) = \mathcal K(\boldsymbol{e};\boldsymbol{\xi}).
           \end{aligned}
           \]
         </div>
         <p>
-          With \(\theta\) and \(\xi\) fixed, the denoising operator is linear in the reconstruction variable.
+          With \(\theta\) and \(\boldsymbol{\xi}\) fixed, the denoising operator is linear in the reconstruction variable.
           Inverse-consistent weights make the unnormalized kernel symmetric, but the
           row-normalized operator \(\mathcal D\) need not be symmetric.
         </p>
@@ -153,12 +154,12 @@
           <div>
             <p>
               For each fixed
-              reference \(\xi\), NECTR applies the Sreehari et al.’s symmetrization protocol using the
-              degree vector \(\delta=\delta(\xi)\). With \(\boldsymbol e\) denoting the
+              reference \(\boldsymbol{\xi}\), NECTR applies the symmetrization protocol of Sreehari et al. using the
+              degree vector \(\delta=\delta(\boldsymbol{\xi})\). With \(\boldsymbol e\) denoting the
               all-ones vector, first compute
             </p>
             <div class="formula" aria-label="Degree-normalized row sums for symmetrization">
-              \[ \widehat{\boldsymbol e}=\delta^{1/2}\odot\mathcal D\bigl(\boldsymbol e\oslash\delta^{1/2};\,\xi\bigr). \]
+              \[ \widehat{\boldsymbol e}=\delta^{1/2}\odot\mathcal D\bigl(\boldsymbol e\oslash\delta^{1/2};\,\boldsymbol{\xi}\bigr). \]
             </div>
             <p>
               Rescale the symmetric degree-normalized operator by
@@ -167,10 +168,10 @@
             </p>
             <div class="formula" aria-label="Symmetric stochastic denoiser">
               \[
-              \mathcal D_{\mathrm{sym}}(x;\,\xi)
+              \mathcal D_{\mathrm{sym}}(\boldsymbol{x};\,\boldsymbol{\xi})
               =\frac{1}{\|\widehat{\boldsymbol e}\|_\infty}
-              \delta^{1/2}\odot\mathcal D\bigl(x\oslash\delta^{1/2};\,\xi\bigr) +
-              \left(\boldsymbol e-\frac{\widehat{\boldsymbol e}}{\|\widehat{\boldsymbol e}\|_\infty}\right)\odot x. \]
+              \delta^{1/2}\odot\mathcal D\bigl(\boldsymbol{x}\oslash\delta^{1/2};\,\boldsymbol{\xi}\bigr) +
+              \left(\boldsymbol e-\frac{\widehat{\boldsymbol e}}{\|\widehat{\boldsymbol e}\|_\infty}\right)\odot \boldsymbol{x}. \]
             </div>
             <p>
               Square roots and vector divisions are elementwise.
@@ -180,24 +181,39 @@
         <p>
           The resulting denoiser is
           nonnegative, symmetric, stochastic, and globally nonexpansive for the fixed
-          reference. The PnP-HQS iteration uses this symmetrized operator:
+          reference. For measurements
+          \(\boldsymbol{y}=\mathbf{A}\bar{\boldsymbol{x}}+\boldsymbol{\varepsilon}\) with forward
+          operator \(\mathbf{A}\) and data fidelity
+          \(f(\boldsymbol{x})=\tfrac12\|\mathbf{A}\boldsymbol{x}-\boldsymbol{y}\|_2^2\), the PnP-HQS
+          iteration uses this symmetrized operator:
         </p>
         <div class="formula" aria-label="PnP-HQS iteration">
           \[
-          x_{k+1} = {\cal D}_{\rm sym}({\rm prox}_{ρf}(x_k);\ \xi),
+          \boldsymbol{x}_{k+1} = {\cal D}_{\rm sym}({\rm prox}_{\rho f}(\boldsymbol{x}_k);\ \boldsymbol{\xi}),
           \quad
-          \xi=
+          \boldsymbol{\xi}=
           \begin{cases}
-          x_k;\quad k < K \\
-          x_K; \quad k \geqslant K
+          \boldsymbol{x}_k, &amp; k &lt; K, \\
+          \boldsymbol{x}_K, &amp; k \geqslant K.
           \end{cases}
           \]
         </div>
+        <p>
+          Contractivity needs one condition on the forward operator:
+        </p>
+        <div class="formula" aria-label="Forward operator condition: A e is nonzero">
+          \[ \mathbf{A}\boldsymbol{e}\neq 0. \]
+        </div>
+        <p>
+          The denoiser has unit row sums, so it leaves the constant image \(\boldsymbol{e}\) unchanged.
+          The measurements must therefore see constant images, otherwise neither step would act on them
+          and the fixed point would not be unique. Standard blurring and subsampling operators satisfy this.
+        </p>
         <p class="fine">
           The convergence result concerns the symmetrized denoiser with a frozen reference
-          \(\xi\). It assumes positive inverse-consistent weights, an inverse-closed
-          permutation set containing the identity, transitivity, and \(\mathbf{A} \boldsymbol{e} \neq 0\). The
-          short adaptive warm-up precedes the fixed-reference phase.
+          \(\boldsymbol{\xi}\). It assumes positive inverse-consistent weights, an inverse-closed
+          permutation set containing the identity, transitivity, and the condition
+          \(\mathbf{A}\boldsymbol{e}\neq 0\) above. The short adaptive warm-up precedes the fixed-reference phase.
         </p>
         <ul class="keypoints">
           <li>
@@ -218,7 +234,7 @@
             <h3>Contractive reconstruction</h3>
             <p>
               Combined with the data-fidelity proximal step, the operator is contractive under the
-              stated assumptions and converges to a unique fixed point.
+              stated assumptions, including \(\mathbf{A}\boldsymbol{e}\neq 0\), and converges to a unique fixed point.
             </p>
           </li>
         </ul>
@@ -285,7 +301,7 @@
           </button>
           <figcaption>
             Figure 2: denoising at \(\sigma_n\) = 50/255, including BM3D and DRUNet. The
-            unconstrained DRUNet result is stronger on this example; NECTR’s contribution is
+            unconstrained DRUNet result is stronger on this example; NECTR's contribution is
             structural operator control alongside competitive reconstruction quality.
           </figcaption>
         </figure>
@@ -302,7 +318,7 @@
             <img src="../assets/nectr/deblurring.png" alt="Motion deblurring comparison with clean, CoCo-PGD, IHQS, CoCo-ADMM, NECTR, and observed images" width="956" height="208" loading="lazy">
           </button>
           <figcaption>
-            Figure 3: motion deblurring on “man,” motion blur, noise \(\sigma_n\) = 0.03.
+            Figure 3: motion deblurring on “man” with noise \(\sigma_n\) = 0.03.
             NECTR achieves 26.78 dB in this example. See the paper for CBSD10 results across nine
             blur kernels and \(2\times\), \(3\times\), and \(4\times\)
             superresolution.
@@ -319,7 +335,7 @@
           contributions in parallel.
         </p>
         <p>
-          The repository reports training-step speedups of 2.29\(\times\), 1.41\(\times\) and
+          The repository reports combined forward and backward speedups of 2.29\(\times\), 1.41\(\times\) and
           1.28\(\times\) for the NECTR-DRUNet-Attn, NECTR-light and NECTR-UNet models at B = 8, 64
           \(\times\) 64, R = 5, fp32. The extension preserves the aggregation formula,
           with reference-equivalence checks within floating-point tolerances.
@@ -342,11 +358,18 @@
           <button class="button" data-copy="nectr-bibtex">Copy BibTeX</button>
           <span class="copy-status" role="status" aria-live="polite"></span>
         </div>
+      </section>
+      <section class="part" id="related">
+        <h2>Related research</h2>
+        <p>
+          NECTR learns which pixels to combine for filtering with a neural network and aggregates them into a linear operator whose structure is controlled. For a fixed reference, the symmetrized denoiser is
+          nonexpansive by construction, and plug-and-play HQS built on it is contractive when  \(\mathbf{A}\boldsymbol{e}\neq 0\). It brings trainable weights to earlier work on the <a href="https://doi.org/10.1109/LSP.2023.3323248">contractivity of plug-and-play operators</a>
+          with kernel denoisers.
+        </p>
         <div class="related">
           <a href="../index.html#research">All research</a>
-          <a href="ssd.html">Performance Extension project: SSD</a>
+          <a href="ssd.html">Performance Enhancement project: SSD</a>
           <a href="sand.html">Theory Extension project: SAND</a>
-          <!-- <a href="costa.html">Related project: CoSTA · ECCV 2026</a> -->
         </div>
       </section>
     </main>

@@ -279,6 +279,7 @@ def category(g, number):
     for w in g['works']:
         slug = w['slug']
         url = f'../projects/{slug}.html'
+        authors = f"""    <p class="authors">{w['authors']}</p>\n""" if w['authors'] else ''
         cards.append(f"""<article class="entry" id="{slug}">
   <a class="visual {slug}" href="{url}" aria-label="Open {escape(w['key'])}">
 {indent(figure(w, '../'), '    ')}
@@ -286,8 +287,7 @@ def category(g, number):
   <div>
     <p class="eyebrow">{escape(w['key'])} · {escape(w['tag'])}</p>
     <h2><a href="{url}">{escape(w['title'])}</a></h2>
-    <p class="authors">{w['authors']}</p>
-    <p>{escape(w['summary'])}</p>
+{authors}    <p>{escape(w['summary'])}</p>
     <div class="link-row">
       <a class="open" href="{url}">View project {icon('arrow-right')}</a>
 {indent(resources(w, '../'), '      ')}
@@ -298,7 +298,7 @@ def category(g, number):
     refs = []
     for n, (authors, title, url, source) in enumerate(area['refs'], 1):
         refs.append(f"""    <li id="ref-{n}">
-      {escape(authors)}, “<a href="{escape(url)}">{escape(title)}</a>,” {source}
+      {escape(authors) + ', ' if authors else ''}“<a href="{escape(url)}">{escape(title)}</a>,” {source}
     </li>""")
 
     def cite(match):

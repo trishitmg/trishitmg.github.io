@@ -1264,3 +1264,9 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .cuda-cell::before { transition: none; }
 }
+
+/* "Related research" closes every project page: heading, one paragraph, then the links. */
+#related .related { border-top: 0; margin-top: 22px; padding-top: 0; }
+
+/* Keep the gap under the title when a project lists no authors. */
+.entry h2 + p:not(.authors) { margin-top: 12px; }

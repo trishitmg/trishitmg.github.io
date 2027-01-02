@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>SAND · Stochastic Affinity Neural Denoisers · Trishit Mukherjee</title>
-    <meta name="description" content="Trainable asymmetric affinities, doubly substochastic denoisers, and Schur stability for plug-and-play image reconstruction.">
+    <meta name="description" content="SAND: learned directed affinities and a local normalization that give stable denoisers for plug-and-play deblurring, superresolution and MRI reconstruction.">
     <meta property="og:title" content="Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction">
-    <meta property="og:description" content="Learning directed affinities with structural convergence guarantees.">
+    <meta property="og:description" content="Learned directed affinities, normalized locally for stable plug-and-play reconstruction.">
     <meta property="og:type" content="website">
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../styles.css">
@@ -59,21 +59,18 @@
           <li><a href="#method">Motivation</a></li>
           <li><a href="#aggregation">Matrix-free denoising</a></li>
           <li><a href="#architecture">Affinity prediction</a></li>
-          <li><a href="#theory">Convergence theory</a></li>
+          <li><a href="#training">Training</a></li>
           <li><a href="#reconstruction">PnP reconstruction</a></li>
-          <li><a href="#related">Related research and software</a></li>
+          <li><a href="#related">Related research</a></li>
         </ol>
       </nav>
       <!-- contents:end -->
       <section class="detail-hero">
         <p class="eyebrow">SAND · Asymmetric kernel denoisers</p>
         <h1>Beyond Symmetry: Stochastic Affinity Neural Denoisers for Convergent Image Reconstruction</h1>
-        <p class="authors">
-          <strong>Trishit Mukherjee*</strong> · Debraj Banerjee* · Kunal N. Chaudhury
-        </p>
         <p class="detail-lead">
-          Learn directed affinities without imposing symmetry, and control the stability of
-          plug-and-play reconstruction through double substochasticity and spectral analysis.
+          Learn directed affinities with attention, scale them locally into a stable averaging
+          operator, and reuse one trained denoiser for deblurring, superresolution and MRI.
         </p>
         <div class="link-row">
           <a class="button" href="neural-shift-cuda.html#asymmetric">CUDA aggregation</a>
@@ -100,16 +97,19 @@
         <h2>Motivation</h2>
         <p class="claim">Learn directed affinities. Control stability.</p>
         <p>
-          <a href="nectr.html">NECTR</a> and <a href="ssd.html">SSD</a> use symmetric
-          kernels to obtain stable reconstruction operators. SAND relaxes symmetry at the
-          affinity-prediction stage, allowing the influence of one pixel on another to differ
-          in the two directions. For a fixed reference $z$ and noise level $\sigma$, the
-          denoiser remains a linear operator in $x;\quad\mathcal D(x;z,\sigma):=W^{z,\sigma}x$.
+          Plug-and-play reconstruction alternates a data-consistency step with a trained denoiser,
+          so one network can serve several imaging problems. Applying the denoiser repeatedly can
+          also make the iterates diverge, unless its behavior is controlled.
         </p>
         <p>
-          Double substochasticity bounds both the incoming and outgoing mass of each pixel.
-          The resulting operator is Euclidean nonexpansive, even when its weights are
-          asymmetric. With a suitable data step, the frozen PnP iteration is Schur stable.
+          <a href="nectr.html">NECTR</a> and <a href="ssd.html">SSD</a> control the denoiser with
+          symmetric kernels. SAND does not need symmetry: the influence of one pixel on another can
+          differ in the two directions. It instead limits the total weight that each pixel receives
+          and sends to at most one. The result is an averaging operator that does not amplify its input.
+        </p>
+        <p>
+          For a fixed reference $z$ and noise level $\sigma$, the denoiser is linear in $x$:
+          $\mathcal D_\theta(x;z)=W^{z}x$.
         </p>
       </section>
       <section class="part" id="aggregation">
@@ -117,157 +117,154 @@
         <p class="claim">Normalize ordered pixel interactions.</p>
         <p>
           For one image channel, the predictor $\mathcal N_\theta(z,\sigma)$ outputs positive
-          affinity maps $k_\tau$ for all cyclic shifts $\tau\in\mathcal G=\{-R,\ldots,R\}^2$.
-          At $R=5$ there are 121 maps. With $(P_\tau x)_i=x_{i-\tau}$,
-          the raw matrix and its row and column masses are
+          affinity maps $k_\tau$ for the shifts $\tau\in\mathcal G=\{-R,\ldots,R\}^2$.
+          At $R=5$ there are 121 maps. On a periodic grid, $(P_\tau x)_i=x_{i-\tau}$ shifts the
+          image and $P_\tau^{*}=P_{-\tau}$ reverses the shift. The affinity kernel and its row and
+          column masses are
         </p>
-        <div class="formula" aria-label="Directed affinity matrix and masses">
+        <div class="formula" aria-label="Directed affinity kernel and its masses">
           \[
-          \begin{aligned}
-          Kx=\sum_{\tau\in\mathcal G}k_\tau \odot P_\tau x,\qquad
-          r=Ke=\sum_{\tau\in\mathcal G}k_\tau,\qquad
-          K^{\mathsf T}x=\sum_{\tau\in\mathcal G}P_\tau^{\mathsf T}(k_\tau \odot x),\qquad
-          c=K^{\mathsf T}e=\sum_{\tau\in\mathcal G}P_\tau^{\mathsf T}k_\tau.
-          \end{aligned}
-          \]
-        </div>
-        <p>Here $e$ is the all-ones image. Divide each affinity by the larger endpoint mass:</p>
-        <div class="formula" aria-label="SAND normalization and forward operator">
-          \[
-          \begin{aligned}
-          \forall \tau \in \mathcal G:\quad\omega_\tau:=k_\tau\oslash\max\{r,P_\tau c\},\qquad Wx=\sum_{\tau\in\mathcal G}\omega_\tau\odot P_\tau x.
-          \end{aligned}
+          K=\sum_{\tau\in\mathcal G}\operatorname{Diag}(k_\tau)P_\tau,\qquad
+          r=\sum_{\tau\in\mathcal G}k_\tau,\qquad
+          s=\sum_{\tau\in\mathcal G}P_\tau^{*}k_\tau.
           \]
         </div>
         <p>
-          All products, divisions and maxima on maps act pointwise. Equivalently,
-          $W_{ij}=K_{ij}/\max\{r_i,c_j\}$. The normalization guarantees
-          $We\leqslant e$ and $W^{\mathsf T}e\leqslant e$, without a diagonal correction.
-          The opposite shift is scored independently, allowing asymmetry. Multichannel
-          operators are direct sums of the corresponding spatial blocks.
+          Divide each affinity by the larger of the two masses at its endpoints,
+          $W_{ij}=K_{ij}/\max\{r_i,s_j\}$. On the maps, this reads
+        </p>
+        <div class="formula" aria-label="SAND normalization and aggregation">
+          \[
+          \omega_\tau=k_\tau\oslash\max\{r,P_\tau s\},\qquad
+          \mathcal D_\theta(x;z)=W^{z}x=\sum_{\tau\in\mathcal G}\omega_\tau\odot P_\tau x.
+          \]
+        </div>
+        <p>
+          Here $\odot$, $\oslash$ and $\max$ act entrywise. This Metropolis-type scaling is local:
+          every row and column of $W^{z}$ sums to at most one, with no global factor or diagonal
+          correction. Each image channel has its own kernel.
         </p>
         <p>
-          Two reductions suffice: compute the raw masses, then aggregate the normalized
-          contributions. This is the full-shift path in
-          <a href="neural-shift-cuda.html#asymmetric">neural_shift_cuda</a>.
-          Once $(z,\sigma)$ is frozen, the normalized maps can be cached and subsequent
-          applications require only one aggregation pass.
+          The full matrix is never stored. One pass over the shifts computes $r$ and $s$, and a
+          second normalizes the maps and aggregates the image. This is the full-shift path in
+          <a href="neural-shift-cuda.html#asymmetric">neural_shift_cuda</a>. Once $z$ and $\sigma$
+          are fixed, the normalized maps are cached and each further application takes a single pass.
         </p>
       </section>
       <section class="part" id="architecture">
         <h2>Affinity prediction</h2>
         <p class="claim">Share the features. Score all shifts.</p>
-        <p>The attention predictor separates feature extraction from directed affinity prediction.</p>
+        <p>
+          The network learns affinities from image features instead of using a fixed similarity rule.
+          Features are extracted once per reference, then attention scores every shift. Separate query
+          and key projections let the two directions between a pair of pixels receive different weights.
+        </p>
         <details class="fold">
           <summary>Details: features, attention and head mixing</summary>
           <div>
             <ul class="keypoints">
               <li>
                 <h3>Feature extractor</h3>
-                <p>DRUNet uses widths $(64,128,256,384)$ and produces 192 full-resolution features. LayerNorm is applied across channels.</p>
+                <p>A noise-conditioned DRUNet with widths $(64,128,256,384)$ processes all reference channels jointly and produces 192 full-resolution features. LayerNorm is applied across the feature channels.</p>
                 <div class="formula" aria-label="SAND feature map">
-                  \[U=\operatorname{LayerNorm}(\mathcal F_\theta([z\mid\sigma e])).\]
+                  \[U=\operatorname{LayerNorm}\bigl(\mathcal F_\theta([z\mid\sigma e])\bigr).\]
                 </div>
+                <p>Here $[z\mid\sigma e]$ stacks the reference with a constant noise map, and $e$ is the all-ones image.</p>
               </li>
               <li>
                 <h3>Directed attention</h3>
-                <p>Use circularly padded queries, central keys, and eight heads of dimension $d=96$. Score all shifts separately using normalized query and key vectors.</p>
-                <div class="formula" aria-label="SAND attention scores">
-                  \[\mathsf S_\tau=d^{-1/2}\langle\mathcal Q_\tau,\mathcal K\rangle_d.\]
-                  \[\widetilde a=\operatorname{softmax}_{\mathrm{shift}}(\{\mathsf S_\tau\}_{\tau\in\mathcal G}).\]
+                <p>Two $1\times1$ projections of $U$ give queries and keys for eight heads of dimension $d=96$, normalized across features. For head $h$, the query window shifted by $\tau$ is compared with the central key, using circular padding. A softmax over the shifts gives positive weights.</p>
+                <div class="formula" aria-label="SAND attention scores and shift softmax">
+                  \[\mathsf S_{\tau,h}=d^{-1/2}\langle\mathcal Q_{\tau,h},\mathcal K_h\rangle_d.\]
+                  \[\widetilde k_{\tau,h}=\frac{\exp(\mathsf S_{\tau,h})}{\sum_{\rho\in\mathcal G}\exp(\mathsf S_{\rho,h})}.\]
                 </div>
               </li>
               <li>
                 <h3>Positive head mixing</h3>
-                <p>Mix the head weights with positive coefficients to obtain one affinity map for every shift and image channel.</p>
-                <div class="formula" aria-label="SAND positive mixing">
-                  \[a=\widetilde a\times_{\mathrm{head}}\operatorname{softplus}(V).\]
+                <p>A learned matrix $V$ mixes the heads through positive coefficients, giving one affinity map per shift for each image channel $\ell$.</p>
+                <div class="formula" aria-label="SAND positive head mixing">
+                  \[k_\tau^{(\ell)}=\sum_{h}\operatorname{softplus}(V_{\ell h})\,\widetilde k_{\tau,h}.\]
                 </div>
               </li>
             </ul>
           </div>
         </details>
-
-        <p>
-          Train with Gaussian noisy–clean image pairs, using the noisy image as input and
-          reference. Training and reconstruction both use the same double-substochastic
-          normalization, so the learned predictor is optimized through the actual denoiser.
-        </p>
         <!-- Insert architecture and affinity figures here when available. -->
       </section>
-      <section class="part" id="theory">
-        <h2>Convergence theory</h2>
-        <p class="claim">Stability without symmetry.</p>
+      <section class="part" id="training">
+        <h2>Training</h2>
+        <p class="claim">Train through the normalization.</p>
         <p>
-          For quadratic data fidelity $f(x)=\tfrac12\|Ax-y\|_2^2$, fixing the denoiser and
-          algorithm parameters gives an affine PnP iteration $x_{k+1}=Mx_k+c$.
-          Global linear convergence to a unique fixed point is equivalent to Schur stability:
+          SAND is trained on Gaussian denoising. The noisy image $z=\bar x+\varepsilon$, with
+          $\varepsilon\sim\mathcal N(0,\sigma^2I)$, is both the input and the reference:
         </p>
-        <div class="formula" aria-label="Schur stability">
-          \[\rho(M)&lt;1.\]
+        <div class="formula" aria-label="SAND training loss">
+          \[\mathcal L(\theta)=\mathbb E_{\bar x,\sigma,\varepsilon}\bigl[\|\mathcal D_\theta(z;z)-\bar x\|_2^2\bigr].\]
         </div>
         <p>
-          Within the class of primitive row-stochastic denoisers, double stochasticity is
-          necessary and sufficient for universal stability over the admissible data steps
-          with $Ae\neq0$. For a fixed forward model, the theory also admits diffusive doubly
-          substochastic denoisers (nonnegative, irreducible, with positive diagonal).
+          The loss passes through the same normalization and aggregation that are used for
+          reconstruction, so the network is optimized for the operator that is actually applied.
+          Training uses $128\times128$ patches from BSD400, DIV2K, Waterloo Exploration and Flickr2K,
+          with $\sigma$ sampled uniformly from $[0,50/255]$.
         </p>
-        <div class="formula" aria-label="Measurement detection condition">
-          \[\ker A\cap\operatorname{fix}(W)=\{0\},\qquad \operatorname{fix}(W)=\ker(I-W).\]
-        </div>
-        <p>
-          For one channel, a positive total mass deficit $\nu=e^{\mathsf T}(e-We)&gt;0$
-          gives $\|W\|_2&lt;1$, so the detection condition is automatic. With zero deficit,
-          the condition reduces to $Ae\neq0$. For multichannel images, the measurements
-          need only detect the constant images of the zero-deficit channels.
-        </p>
-        <p>
-          The corresponding frozen PGD and HQS maps are Schur stable exactly under this
-          detection condition, for $0&lt;\gamma&lt;2/\|A\|_2^2$ and $\mu&gt;0$, respectively.
-          For denoiser-first DRS with averaged denoiser $W_\eta=(1-\eta)I+\eta W$
-          and relaxation $0&lt;\beta,\eta\leqslant1$, the sharp uniform parameter bounds are
-        </p>
-        <div class="formula" aria-label="DRS parameter bounds">
-          \[2\eta\beta\leqslant1,\qquad (2\eta-1)\alpha\|A\|_2^2\leqslant2\eta,\qquad \alpha&gt;0.\]
-        </div>
-        <p>At $\eta=1/2$, every positive proximal step and $0&lt;\beta\leqslant1$ is allowed.</p>
       </section>
       <section class="part" id="reconstruction">
         <h2>PnP reconstruction</h2>
         <p class="claim">Adapt the reference. Then reuse the kernel.</p>
         <p>
-          A finite warm-up updates the reference using the denoiser input. The last input
-          becomes $z_\star$ (or $x_0$ if warm-up is skipped), and the normalized operator
-          $W_\star=W^{z_\star,\sigma}$ is cached. Subsequent iterations keep the reference,
-          noise level and splitting parameters fixed.
+          For measurements $y=A\bar x+\varepsilon$, the data-consistency step is the proximal map of
+          $f(x)=\tfrac12\|Ax-y\|_2^2$. Reconstruction has two phases:
         </p>
-        <p><strong>HQS · deblurring and superresolution.</strong> The frozen iteration is</p>
+        <ul class="keypoints">
+          <li>
+            <h3>Warm-up</h3>
+            <p>For the first $N_{\mathrm w}$ iterations, the current denoiser input also serves as the reference, $z_\star=z_{k+1}$, and the affinities are recomputed each time.</p>
+          </li>
+          <li>
+            <h3>Fixed reference</h3>
+            <p>The last warm-up input is kept as $z_\star$ (or $x_0$ if there is no warm-up). The normalized maps of $W^{z_\star}$ are cached and reused for the remaining $N$ iterations.</p>
+          </li>
+        </ul>
+        <p>The step size and denoising noise level can change between the two phases.</p>
+        <p><strong>HQS · deblurring and superresolution.</strong> Alternate the proximal step, with step size $\mu$, and the denoiser:</p>
         <div class="formula" aria-label="SAND PnP-HQS">
-          \[x_{k+1}=W_\star\operatorname{prox}_{\mu f}(x_k).\]
+          \[z_{k+1}=\operatorname{prox}_{\mu f}(x_k),\qquad x_{k+1}=W^{z_\star}z_{k+1}.\]
         </div>
-        <p><strong>DRS · MRI.</strong> The denoiser-first state update uses the half-averaged denoiser ($\eta=1/2$):</p>
-        <div class="formula" aria-label="SAND PnP-DRS">
+        <p><strong>DRS · MRI.</strong> Reflect the proximal step, relax it with $\beta\in(0,1]$, then apply the denoiser. Start from $z_0=x_0$:</p>
+        <div class="formula" aria-label="SAND PnP-DRS with the half-averaged denoiser">
           \[
-          \begin{aligned}
-          u_k=W_\star x_k,\qquad x_{k+1}=(1-\beta)x_k+\beta[2\operatorname{prox}_{\alpha f}(u_k)-u_k].
-          \end{aligned}
+          z_{k+1}=(1-\beta)z_k+\beta\bigl[2\operatorname{prox}_{\alpha f}(x_k)-x_k\bigr],\qquad
+          x_{k+1}=W^{z_\star}z_{k+1}.
           \]
         </div>
-        <p>The returned MRI image after $K=N_{\mathrm w}+N$ steps is $\widehat x=\tfrac12(x_{K-1}+W_\star x_{K-1})$; $x_k$ is the DRS state. The experiments reconstruct real-valued images from complex measurements.</p>
-        <ul class="keypoints">
+        <p>
+          This is DRS with the half-averaged denoiser $\tfrac12(I+W^{z_\star})$. Here $x_k$ is the
+          splitting state, and the returned image is $\widehat x=\tfrac12(z_K+x_K)$ after
+          $K=N_{\mathrm w}+N$ iterations. The MRI experiments reconstruct real-valued images from
+          complex Fourier measurements.
+        </p>
+        <p>
+          Once the reference is fixed, every iteration applies the same affine update. It converges
+          linearly to one fixed point from any starting image, as long as $A$ does not map a nonzero
+          channelwise constant image to zero.
+        </p>
+        <!-- <ul class="keypoints">
           <li><h3>Deblurring</h3><p>Gaussian and motion blur; 30 warm-up and 70 fixed-reference iterations.</p></li>
           <li><h3>Superresolution</h3><p>$2\times$ and $3\times$; the same 100-iteration HQS protocol.</p></li>
           <li><h3>MRI</h3><p>Single-coil and multicoil acquisitions; 200 warm-up and 300 fixed-reference DRS iterations.</p></li>
-        </ul>
+        </ul> -->
         <!-- Add experimental figures, comparisons and publication resources once available. -->
       </section>
       <section class="part" id="related">
-        <h2>Related research and software</h2>
-        <div class="link-row">
-          <a class="button" href="nectr.html">NECTR</a>
-          <a class="button" href="ssd.html">DSG-SSD and Metro-SSD</a>
-          <a class="button" href="neural-shift-cuda.html#asymmetric">Directed CUDA aggregation</a>
-          <a class="button" href="../index.html#research">All research</a>
+        <h2>Related research</h2>
+        <p>
+          SAND turns learned directed affinities into stochastic denoisers that stay stable inside plug-and-play reconstruction without requiring symmetric kernels. One denoiser, trained only on Gaussian denoising, gives results competitive with convergent plug-and-play baselines on deblurring, superresolution and MRI. It extends the learned aggregation of <a href="nectr.html">NECTR</a>, which relies on a symmetric kernel for reconstruction.
+        </p>
+        <div class="related">
+          <a href="../index.html#research">All research</a>
+          <a href="nectr.html">Base project: NECTR</a>
+          <a href="ssd.html">Aligned project: SSD</a>
+          <a href="neural-shift-cuda.html#asymmetric">Related software: neural_shift_cuda</a>
         </div>
       </section>
     </main>

@@ -29,7 +29,7 @@ areas = {
              'Trainable Symmetric Stochastic Denoisers for Convergent Image Reconstruction',
              'https://arxiv.org/abs/2612.45010',
              'arXiv:2612.45010, 2026.'),
-            ('T. Mukherjee, D. Banerjee, and K. N. Chaudhury',
+            ('',
              'Beyond symmetry: Stochastic affinity neural denoisers for convergent image reconstruction',
              '../projects/sand.html', 'manuscript in preparation.'),
         ],

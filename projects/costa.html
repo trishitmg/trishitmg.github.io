@@ -73,6 +73,7 @@
           <li><a href="#superresolution">\(3\times\) Superresolution showcase</a></li>
           <li><a href="#mri">Knee MRI showcase</a></li>
           <li><a href="#citation">Citation</a></li>
+          <li><a href="#related">Related research</a></li>
         </ol>
       </nav>
       <!-- contents:end -->
@@ -152,7 +153,7 @@
           $\mathcal T$ is the original reconstruction operator; $\mathcal S$ is the
           contractive anchor; $\theta$ is selected adaptively. The anchor has a
           contractivity guarantee. The black-box stabilization result is assessed through the
-          paper’s stability index and empirical avoidance of post-peak degradation; it is not
+          paper's stability index and empirical avoidance of post-peak degradation; it is not
           an unconditional global convergence claim for every pretrained denoiser.
         </p>
         <details class="fold">
@@ -188,7 +189,7 @@
             </div>
             <p>
               The condition is quadratic in $\theta$, so $\theta_k$ has a closed form and needs no
-              tuning. This rule keeps the iterates bounded. In the paper’s experiments the weights
+              tuning. This rule keeps the iterates bounded. In the paper's experiments the weights
               stay small, so the updates are still driven mainly by $\mathcal T$.
             </p>
           </div>
@@ -363,10 +364,10 @@
         <figure class="wide-figure">
           <button
             class="figure-link"
-            data-enlarge="CoSTA · \(3\times\) superresolution"
+            data-enlarge="CoSTA · 3× superresolution"
             aria-label="Enlarge snail superresolution comparison"
           >
-            <img src="../assets/costa/superresolution.png" alt="\(3\times\) superresolution comparison: bicubic, final vanilla, anchored, vanilla peak, anchor, and clean snail image" width="996" height="187" loading="lazy">
+            <img src="../assets/costa/superresolution.png" alt="3× superresolution comparison: bicubic, final vanilla, anchored, vanilla peak, anchor, and clean snail image" width="996" height="187" loading="lazy">
           </button>
           <figcaption>
             Figure 7: the bicubic interpolation of the observed image, final vanilla result,
@@ -463,14 +464,16 @@
           <button class="button" data-copy="costa-bibtex">Copy BibTeX</button>
           <span class="copy-status" role="status" aria-live="polite"></span>
         </div>
-        <p class="fine" style="margin-top:30px">
-          Related earlier work: <a href="https://arxiv.org/abs/2508.01441">ViSTA: Viscosity
-          Stabilized Plug-and-Play Reconstruction</a> (2025).
+      </section>
+      <section class="part" id="related">
+        <h2>Related research</h2>
+        <p>
+          CoSTA stabilizes pretrained Plug-and-Play and RED reconstruction operators by adaptively averaging each update with a learned contractive anchor. In the paper's experiments it avoids the late collapse in image quality across deblurring, superresolution and MRI, without retraining the denoiser. It builds on <a href="https://arxiv.org/abs/2508.01441">ViSTA</a>, which introduced adaptive averaging with a classical contractive operator.
         </p>
         <div class="related">
           <a href="../index.html#research">All research</a>
-          <a href="red-ccd.html">Related project: RED-CCD · IEEE ISBI 2027 (Preprint)</a>
-          <!-- <a href="nectr.html">Related project: NECTR · ICML 2026</a> -->
+          <a href="https://arxiv.org/abs/2508.01441">Base project: ViSTA</a>
+          <a href="red-ccd.html">Related project: RED-CCD</a>
         </div>
       </section>
     </main>
